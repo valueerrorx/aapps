@@ -2,6 +2,9 @@ package solutions.xapient.aapps.core.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,14 +21,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import solutions.xapient.aapps.core.billing.BundleKey
 import solutions.xapient.aapps.core.billing.GateState
 import solutions.xapient.aapps.core.billing.Notice
 import solutions.xapient.aapps.core.billing.R as BR
@@ -116,7 +124,32 @@ fun ThanksScreen(
                     color = c.fgMuted, fontSize = Aapps.type.label.fontSize * 1.1f, textAlign = TextAlign.Center,
                 ),
             )
+            Spacer(Modifier.height(10.dp))
+            BundleLink()
         }
+    }
+}
+
+// Dezenter Verweis auf die Schluessel-App im Play Store
+@Composable
+private fun BundleLink() {
+    val context = LocalContext.current
+    val c = Aapps.colors
+    val small = Aapps.type.body.copy(fontSize = Aapps.type.label.fontSize * 1.1f)
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    Row(
+        Modifier
+            .pressScale(pressed)
+            .clickable(source, indication = null, role = Role.Button) { BundleKey.openStore(context) }
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(stringResource(BR.string.billing_bundle), style = small.copy(color = c.fgMuted))
+        Spacer(Modifier.width(5.dp))
+        BasicText(stringResource(BR.string.billing_bundle_name), style = small.copy(color = c.accent))
+        AappsIcon(AappsIcons.Chevron, null, c.accent, size = 16.dp)
     }
 }
 
