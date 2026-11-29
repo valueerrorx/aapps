@@ -133,30 +133,31 @@ async function buildSite(dir) {
 ${st.length ? `        <div class="card-stores">${st.join(' ')}</div>\n` : ''}      </div>
     </div>`;
   }).join('\n\n');
-  const bundleSite = `  <div class="project-card card-app bundle-card fadeup" style="--card-accent:${esc(b.accent)}1f">
-    <div class="card-body">
-      <div class="bundle-head">
-        <img src="${await icon(b.icon, 'bundle-icon.webp')}" alt="" width="56" height="56">
-        <div>
-          <div class="card-title">${esc(b.id)}</div>
-          <div class="bundle-cat">${esc(b.cat)} · <b>${esc(b.price)}</b></div>
+  // Bundle als letzte Karte im Raster, Icon-Raster der Apps statt Screenshot
+  const bundleSite = `    <!-- ${esc(b.id)} -->
+    <div class="project-card card-app bundle-card fadeup" style="--card-accent:${esc(b.accent)}1f">
+      <div class="card-screenshot">
+        <div class="bundle-apps">
+${all.map(a => `          <img src="${ic[a.id]}" alt="${esc(a.id)}" title="${esc(a.id)}" width="36" height="36" loading="lazy">`).join('\n')}
         </div>
       </div>
-      <div class="card-desc">${b.text.map(esc).join(' ')}</div>
-      <div class="card-stores">${b.play ? btn(PLAY + b.play, 'Google Play') : '<span class="store-soon">Google Play: bald verfügbar</span>'}</div>
-      <div class="bundle-incl">${all.length} Apps enthalten</div>
-      <div class="bundle-apps">
-${all.map(a => `        <img src="${ic[a.id]}" alt="${esc(a.id)}" title="${esc(a.id)}" width="44" height="44" loading="lazy">`).join('\n')}
+      <div class="card-body">
+        <div class="card-icon"><img src="${await icon(b.icon, 'bundle-icon.webp')}" alt="" width="34" height="34"></div>
+        <div class="card-title">${esc(b.id)}</div>
+        <div class="card-desc">${b.text.map(esc).join(' ')}</div>
+        <div class="card-tags">
+          <span class="tag">${esc(b.cat)}</span>
+          <span class="tag">${esc(b.price)}</span>
+          <span class="tag">${all.length} Apps</span>
+        </div>
+        <div class="card-stores">${b.play ? btn(PLAY + b.play, 'Google Play') : '<span class="store-soon">Google Play: bald verfügbar</span>'}</div>
       </div>
-    </div>
-  </div>`;
+    </div>`;
   const file = path.join(dir, 'index.html');
+  const re = /(<!-- aapps:cards:start[^>]*-->)[\s\S]*?(\n\s*<!-- aapps:cards:end -->)/;
   let s = fs.readFileSync(file, 'utf8');
-  for (const [name, body] of [['cards', cardsSite], ['bundle', bundleSite]]) {
-    const re = new RegExp(`(<!-- aapps:${name}:start[^>]*-->)[\\s\\S]*?(\\n\\s*<!-- aapps:${name}:end -->)`);
-    if (!re.test(s)) throw new Error(`Marker aapps:${name} fehlt in ${file}`);
-    s = s.replace(re, (m, a, z) => a + "\n" + body + z);
-  }
+  if (!re.test(s)) throw new Error(`Marker aapps:cards fehlt in ${file}`);
+  s = s.replace(re, (m, a, z) => a + '\n' + cardsSite + '\n\n' + bundleSite + z);
   fs.writeFileSync(file, s);
-  console.log(`${file}, ${all.length} Karten`);
+  console.log(`${file}, ${all.length} Karten + Bundle`);
 }
