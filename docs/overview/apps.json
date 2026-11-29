@@ -387,9 +387,9 @@
     "play": "",
     "appstore": "6839927299",
     "source": {
-      "ref": "main",
+      "ref": "feat/overview-update",
       "icon": "apps/thinkr/screenshots/icon_store_512.png",
-      "shot": "apps/thinkr/screenshots/home_de.png"
+      "shot": "apps/thinkr/screenshots/home_top_de.png"
     }
   },
   {

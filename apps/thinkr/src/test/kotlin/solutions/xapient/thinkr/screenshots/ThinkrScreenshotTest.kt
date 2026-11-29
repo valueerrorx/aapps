@@ -1,11 +1,21 @@
 package solutions.xapient.thinkr.screenshots
 
+import android.content.ComponentName
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performSemanticsAction
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.robolectric.Shadows.shadowOf
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -29,6 +39,51 @@ import solutions.xapient.thinkr.ui.ThinkrAccent
 import solutions.xapient.thinkr.ui.ThinkrIcons
 import solutions.xapient.thinkr.ui.ThinkrSettings
 
+// Mittwoch; Serie ueber Montag und Dienstag
+private val today = 20261125
+private val week = listOf(true, true, false, false, false, false, false)
+private val weekDone = listOf(true, true, true, false, false, false, false)
+private val levels = listOf(6, 3, 4, 5, 2, 7, 4, 3, 5)
+
+// Lernpfad mit der echten Tagesauswahl; done = wie viele davon schon erledigt
+@Composable
+private fun Home(done: Int = 0) = HomeScreen(
+    today = today,
+    games = Games.all.mapIndexed { i, def ->
+        val pick = Daily.pick(today, Games.ids)
+        val daily = def.id in pick
+        GameItem(def.id, stringResource(def.name), def.icon, levels[i], 0, daily, daily && pick.indexOf(def.id) < done)
+    },
+    streak = if (done == 3) 5 else 4,
+    week = if (done == 3) weekDone else week,
+    haptics = null, onPlay = {}, onGames = {}, onSettings = {},
+)
+
+// Home ganz oben (Kopfzeile sichtbar) fuer Store/Uebersicht: nach dem Auto-Scroll zurueck an den Anfang
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
+class ThinkrHomeTopScreenshotTest {
+    // leere Activity fuer die Testregel anmelden (kein Test-Manifest im Projekt)
+    @get:Rule(order = 0) val host = object : ExternalResource() {
+        override fun before() {
+            val app = RuntimeEnvironment.getApplication()
+            shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
+        }
+    }
+
+    @get:Rule(order = 1) val rule = createComposeRule()
+
+    @Config(qualifiers = "+de")
+    @Test fun home_top_de() {
+        rule.setContent { AappsTheme(ThinkrAccent) { Home() } }
+        rule.waitForIdle()
+        rule.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -1e6f) }
+        rule.waitForIdle()
+        rule.onRoot().captureRoboImage("screenshots/home_top_de.png", RoborazziOptions(compareOptions = RoborazziOptions.CompareOptions(changeThreshold = 0.01f)))
+    }
+}
+
 // Screenshot-Zustaende laut SPEC.md; record: :apps:thinkr:recordRoborazziDebug
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -46,26 +101,6 @@ class ThinkrScreenshotTest {
             AappsTheme(ThinkrAccent) { content() }
         }
     }
-
-    // Mittwoch; Serie ueber Montag und Dienstag
-    private val today = 20261125
-    private val week = listOf(true, true, false, false, false, false, false)
-    private val weekDone = listOf(true, true, true, false, false, false, false)
-    private val levels = listOf(6, 3, 4, 5, 2, 7, 4, 3, 5)
-
-    // Lernpfad mit der echten Tagesauswahl; done = wie viele davon schon erledigt
-    @Composable
-    private fun Home(done: Int = 0) = HomeScreen(
-        today = today,
-        games = Games.all.mapIndexed { i, def ->
-            val pick = Daily.pick(today, Games.ids)
-            val daily = def.id in pick
-            GameItem(def.id, stringResource(def.name), def.icon, levels[i], 0, daily, daily && pick.indexOf(def.id) < done)
-        },
-        streak = if (done == 3) 5 else 4,
-        week = if (done == 3) weekDone else week,
-        haptics = null, onPlay = {}, onGames = {}, onSettings = {},
-    )
 
     @Test fun home() = shot("home") { Home() }
     @Test fun home_de() = shot("home_de", "+de") { Home() }
