@@ -1,5 +1,6 @@
 package solutions.xapient.thinkr.domain.slalom
 
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.MiniGame
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.Round
@@ -48,7 +49,6 @@ object SlalomRules {
     const val NEAR_MS = 700L
     const val SAFE_MS = 900L
     const val START_S = 2.2
-    const val RELAXED = 1.5
 
     // je Runde hoechstens so viele Stufen hinauf bzw. hinunter
     const val MAX_UP = 3
@@ -111,7 +111,7 @@ data class SlalomState(
     override val round: Round,
     override val startLevel: Int,
     val seed: Long,
-    val relaxed: Boolean,
+    val difficulty: Difficulty,
     val lanes: Int,
     val lane: Int,
     val laneFrom: Int,
@@ -130,9 +130,9 @@ data class SlalomState(
     val crashAt: Long = -1,
     val nearAt: Long = -1,
 ) : Play {
-    private val scale: Double get() = if (relaxed) SlalomRules.RELAXED else 1.0
+    private val scale: Double get() = difficulty.pace
 
-    // Stufe nach dem Tempo (Gemaechlich gleich bewertet), je Runde begrenzt
+    // Stufe nach dem Tempo (jede Schwierigkeit gleich bewertet), je Runde begrenzt
     override val level: Int
         get() = SlalomRules.levelOf(speed * scale)
             .coerceIn(startLevel - SlalomRules.MAX_DOWN, startLevel + SlalomRules.MAX_UP)
@@ -149,13 +149,13 @@ data class SlalomState(
 object SlalomGame : MiniGame<SlalomState, Int> {
     override fun startLevel(saved: Int): Int = (saved.coerceIn(1, SlalomRules.MAX_LEVEL) - 2).coerceAtLeast(1)
 
-    override fun start(seed: Long, level: Int, relaxed: Boolean): SlalomState {
+    override fun start(seed: Long, level: Int, difficulty: Difficulty): SlalomState {
         val l = level.coerceIn(1, SlalomRules.MAX_LEVEL)
         val lanes = SlalomRules.lanes(l)
-        val v = SlalomRules.speed(l) / if (relaxed) SlalomRules.RELAXED else 1.0
+        val v = SlalomRules.speed(l) / difficulty.pace
         val mid = lanes / 2
         val first = Rows.make(seed, 0, v * SlalomRules.START_S - v * SlalomRules.REACT_S, mid, lanes, l, v)
-        val s = SlalomState(Round(), l, seed, relaxed, lanes, mid, mid, -10_000, 0.0, v, 0, SlalomRules.LIVES, -1, listOf(first), 1)
+        val s = SlalomState(Round(), l, seed, difficulty, lanes, mid, mid, -10_000, 0.0, v, 0, SlalomRules.LIVES, -1, listOf(first), 1)
         return fill(s)
     }
 

@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import solutions.xapient.thinkr.domain.Difficulty
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.random.Random
@@ -53,14 +54,14 @@ class SwarmGameTest {
         assertEquals(7, SwarmRules.size(5))
         assertEquals(9, SwarmRules.size(12))
         assertTrue(SwarmRules.jitter(1) < SwarmRules.jitter(9))
-        assertTrue(g.start(1, 12, false).flocks.all { it.size == 9 })
+        assertTrue(g.start(1, 12, Difficulty.NORMAL).flocks.all { it.size == 9 })
     }
 
     @Test fun hollowRuleOnlyFromLevelTen() {
-        val early = g.start(3, 9, false)
+        val early = g.start(3, 9, Difficulty.NORMAL)
         assertFalse(early.hollowRule)
         assertTrue(early.flocks.all { !it.hollow && it.drift == null })
-        val late = g.start(3, 11, false)
+        val late = g.start(3, 11, Difficulty.NORMAL)
         assertTrue(late.hollowRule)
         val hollow = late.flocks.count { it.hollow }.toDouble() / late.flocks.size
         assertTrue("$hollow", abs(hollow - SwarmRules.HOLLOW_SHARE) < 0.08)
@@ -77,7 +78,7 @@ class SwarmGameTest {
     }
 
     @Test fun rightSwipeScoresWrongResets() {
-        var s = g.start(5, 2, false)
+        var s = g.start(5, 2, Difficulty.NORMAL)
         repeat(4) { s = g.input(s, s.flock.answer, s.shownAt + 300) }
         assertEquals(4 * SwarmRules.POINTS, s.round.score)
         assertEquals(2, s.round.combo.mult)
@@ -89,7 +90,7 @@ class SwarmGameTest {
     }
 
     @Test fun deadlineExpiresAsMiss() {
-        val s = g.start(5, 3, false)
+        val s = g.start(5, 3, Difficulty.NORMAL)
         assertEquals(0, g.tick(s, s.dueAt - 1).index)
         val t = g.tick(s, s.dueAt)
         assertEquals(1, t.index)
@@ -98,7 +99,7 @@ class SwarmGameTest {
     }
 
     @Test fun inputDuringGapIgnored() {
-        var s = g.start(5, 3, false)
+        var s = g.start(5, 3, Difficulty.NORMAL)
         s = g.input(s, Dir.UP, 300)
         val t = g.input(s, Dir.UP, 350)
         assertEquals(s.index, t.index)
@@ -106,7 +107,7 @@ class SwarmGameTest {
     }
 
     @Test fun levelAndWarmUp() {
-        var s = g.start(8, 4, false)
+        var s = g.start(8, 4, Difficulty.NORMAL)
         repeat(40) { s = g.input(s, s.flock.answer, s.shownAt + 250) }
         assertTrue(s.level > 4)
         assertTrue(s.level <= SwarmRules.HOLLOW)
@@ -116,13 +117,13 @@ class SwarmGameTest {
     }
 
     @Test fun roundEndsAfterSixtySecondsAndRelaxedIsSlower() {
-        val s = g.tick(g.start(2, 1, false), 61_000)
+        val s = g.tick(g.start(2, 1, Difficulty.NORMAL), 61_000)
         assertTrue(s.round.isOver)
         assertEquals(0, s.round.score)
-        assertTrue(abs((g.start(2, 1, false).deadlineMs * 1.5).toLong() - g.start(2, 1, true).deadlineMs) <= 1)
+        assertTrue(abs((g.start(2, 1, Difficulty.NORMAL).deadlineMs * 1.5).toLong() - g.start(2, 1, Difficulty.EASY).deadlineMs) <= 1)
     }
 
     @Test fun deterministicPerSeed() {
-        assertEquals(g.start(77, 6, false).flocks, g.start(77, 6, false).flocks)
+        assertEquals(g.start(77, 6, Difficulty.NORMAL).flocks, g.start(77, 6, Difficulty.NORMAL).flocks)
     }
 }

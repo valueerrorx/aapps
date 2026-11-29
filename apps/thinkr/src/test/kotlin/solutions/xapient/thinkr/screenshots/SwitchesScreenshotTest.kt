@@ -24,6 +24,7 @@ import solutions.xapient.aapps.core.ui.AappsScaffold
 import solutions.xapient.aapps.core.ui.AappsTheme
 import solutions.xapient.thinkr.Games
 import solutions.xapient.thinkr.R
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.switches.Net
 import solutions.xapient.thinkr.domain.switches.NetBook
 import solutions.xapient.thinkr.domain.switches.Pilot
@@ -56,7 +57,7 @@ class SwitchesScreenshotTest {
 
     // Mitten im Spiel: alles richtig, eine Perle absichtlich daneben, kurz danach festgehalten
     private fun play(seed: Long, level: Int, until: Long, wrong: Set<Int> = emptySet()): SwitchesState =
-        Pilot.play(SwitchesGame.start(seed, level, false), until, wrong = wrong)
+        Pilot.play(SwitchesGame.start(seed, level, Difficulty.NORMAL), until, wrong = wrong)
 
     private fun levelOne() = play(3, 1, 23_350)
     private fun eight() = play(17, 6, 31_200, wrong = setOf(6))
@@ -73,9 +74,9 @@ class SwitchesScreenshotTest {
     @Test fun switches_eight_land() = shot("switches_eight_land", "+land") { Play(eight()) }
     @Test fun switches_ten() = shot("switches_ten") { Play(ten()) }
     @Test fun switches_ten_land() = shot("switches_ten_land", "+land") { Play(ten()) }
-    @Test fun switches_countdown() = shot("switches_countdown") { Games.Switches.Frozen(SwitchesGame.start(3, 1, false), Phase.COUNTDOWN, count = 3) }
+    @Test fun switches_countdown() = shot("switches_countdown") { Games.Switches.Frozen(SwitchesGame.start(3, 1, Difficulty.NORMAL), Phase.COUNTDOWN, count = 3) }
     @Test fun switches_countdown_de_font200() = shot("switches_countdown_de_font200", "+de", fontScale = 2f) {
-        Games.Switches.Frozen(SwitchesGame.start(17, 6, false), Phase.COUNTDOWN, count = 2)
+        Games.Switches.Frozen(SwitchesGame.start(17, 6, Difficulty.NORMAL), Phase.COUNTDOWN, count = 2)
     }
     @Test fun switches_paused() = shot("switches_paused") { Games.Switches.Frozen(levelOne(), Phase.PAUSED) }
 
@@ -90,7 +91,7 @@ class SwitchesScreenshotTest {
     // Alle Netze der Sammlung auf einen Blick (Grundvariante), zum Pruefen der Handarbeit
     @Test fun switches_nets() = shot("switches_nets", "w1000dp-h1400dp-hdpi") {
         val plans = NetBook.plans.toSortedMap().flatMap { (g, list) -> list.mapIndexed { i, rows -> "$g·${'a' + i}" to rows } }
-        val base = SwitchesGame.start(1, 1, false)
+        val base = SwitchesGame.start(1, 1, Difficulty.NORMAL)
         AappsScaffold {
             Column(Modifier.fillMaxSize().padding(8.dp)) {
                 plans.chunked(5).forEach { row ->

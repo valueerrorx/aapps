@@ -16,6 +16,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import solutions.xapient.aapps.core.ui.AappsTheme
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.Round
 import solutions.xapient.thinkr.domain.switches.SwitchesRules
@@ -42,7 +43,7 @@ class GameHostTest {
         rule.runOnUiThread {
             rule.activity.setContent {
                 AappsTheme(ThinkrAccent) {
-                    def.Host(42, 3, false, null, null, onFinish = { finished += it }, onQuit = { quits++ })
+                    def.Host(42, 3, Difficulty.NORMAL, null, null, onFinish = { finished += it }, onQuit = { quits++ })
                 }
             }
         }

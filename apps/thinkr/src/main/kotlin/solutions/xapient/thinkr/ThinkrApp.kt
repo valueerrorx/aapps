@@ -19,6 +19,7 @@ import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.aapps.core.ui.rememberHaptics
 import solutions.xapient.thinkr.domain.Daily
 import solutions.xapient.thinkr.domain.Days
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.GameId
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.RoundResult
@@ -43,7 +44,7 @@ private data class Session(
     val daily: Boolean,
     val seed: Long,
     val level: Int,
-    val relaxed: Boolean,
+    val difficulty: Difficulty,
     val safeColors: Boolean,
     val day: Int,
     val back: Screen,
@@ -56,7 +57,7 @@ fun ThinkrApp(clock: () -> LocalDate = LocalDate::now) {
     var journal by remember { mutableStateOf(prefs.journal) }
     var hapticsOn by remember { mutableStateOf(prefs.haptics) }
     var soundOn by remember { mutableStateOf(prefs.sound) }
-    var relaxed by remember { mutableStateOf(prefs.relaxed) }
+    var difficulty by remember { mutableStateOf(prefs.difficulty) }
     var safeColors by remember { mutableStateOf(prefs.safeColors) }
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
     // Tageswechsel erst beim naechsten Oeffnen, nie mitten im Spiel
@@ -76,16 +77,16 @@ fun ThinkrApp(clock: () -> LocalDate = LocalDate::now) {
 
     fun start(id: GameId, fromDaily: Boolean, back: Screen) {
         val def = Games.of(id) ?: return
-        val saved = journal.progress(id, relaxed).level
-        session = Session(id, fromDaily, Random.nextLong(), def.startLevel(saved), relaxed, safeColors, today, back)
+        val saved = journal.progress(id, difficulty).level
+        session = Session(id, fromDaily, Random.nextLong(), def.startLevel(saved), difficulty, safeColors, today, back)
         screen = Screen.PLAY
     }
 
     fun finish(s: Session, play: Play) {
         val def = Games.of(s.id) ?: return
         val r = play.round
-        val res = RoundResult(s.day, s.id, r.score, play.level, r.accuracy, r.now, s.relaxed)
-        val before = journal.progress(s.id, s.relaxed)
+        val res = RoundResult(s.day, s.id, r.score, play.level, r.accuracy, r.now, s.difficulty)
+        val before = journal.progress(s.id, s.difficulty)
         val dailyIds = Daily.pick(s.day, Games.ids)
         val wasDone = s.day in journal.dailyDone
         val next = journal.record(res, dailyIds)
@@ -99,7 +100,7 @@ fun ThinkrApp(clock: () -> LocalDate = LocalDate::now) {
             level = res.level,
             prevLevel = before.level,
             accuracy = res.accuracy,
-            best = next.progress(s.id, s.relaxed).best,
+            best = next.progress(s.id, s.difficulty).best,
             newBest = before.plays > 0 && res.score > before.best,
             dailyComplete = !wasDone && s.day in next.dailyDone,
             hasNext = s.daily && s.day == today && open.isNotEmpty(),
@@ -118,7 +119,7 @@ fun ThinkrApp(clock: () -> LocalDate = LocalDate::now) {
         val haptics = rememberHaptics(hapticsOn)
         // Start (Pfad) und Spiele-Menue zeigen dieselben Eintraege
         val gameItems = Games.all.map {
-            val p = journal.progress(it.id, relaxed)
+            val p = journal.progress(it.id, difficulty)
             GameItem(it.id, stringResource(it.name), it.icon, p.level, p.best, it.id in daily, it.id in done)
         }
         when (shown) {
@@ -147,7 +148,7 @@ fun ThinkrApp(clock: () -> LocalDate = LocalDate::now) {
                 // neue Runde = neuer Zustand im Host
                 key(s) {
                     def.Host(
-                        seed = s.seed, level = s.level, relaxed = s.relaxed,
+                        seed = s.seed, level = s.level, difficulty = s.difficulty,
                         haptics = haptics, tones = tones,
                         onFinish = { finish(s, it) },
                         onQuit = { back() },
@@ -173,15 +174,15 @@ fun ThinkrApp(clock: () -> LocalDate = LocalDate::now) {
             Screen.SETTINGS -> {
                 BackHandler { screen = Screen.HOME }
                 ThinkrSettings(
-                    relaxed = relaxed,
-                    onRelaxed = { relaxed = it; prefs.relaxed = it },
+                    difficulty = difficulty,
+                    onDifficulty = { difficulty = it; prefs.difficulty = it },
                     safeColors = safeColors,
                     onSafeColors = { safeColors = it; prefs.safeColors = it },
                     haptics = hapticsOn,
                     onHaptics = { hapticsOn = it; prefs.haptics = it },
                     sound = soundOn,
                     onSound = { soundOn = it; prefs.sound = it },
-                    levels = Games.all.map { LevelItem(it.id, stringResource(it.name), journal.progress(it.id, relaxed).level) },
+                    levels = Games.all.map { LevelItem(it.id, stringResource(it.name), journal.progress(it.id, difficulty).level) },
                     onReset = { id ->
                         val j = journal.resetLevel(id)
                         journal = j

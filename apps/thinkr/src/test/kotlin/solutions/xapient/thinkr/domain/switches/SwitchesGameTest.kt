@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.Round
 
 // Perfekter Spieler: stellt jede Weiche fuer die Perle, die als naechste dort ankommt; Perlen in wrong lenkt er absichtlich falsch
@@ -49,7 +50,7 @@ class SwitchesGameTest {
 
     @Test fun startByLevel() {
         for (l in 1..SwitchesRules.MAX_LEVEL) {
-            val s = SwitchesGame.start(l * 13L, l, false)
+            val s = SwitchesGame.start(l * 13L, l, Difficulty.NORMAL)
             assertEquals(SwitchesRules.gates(l), s.net.gateCount)
             assertEquals((0 until s.net.gateCount).toSet(), s.colors.toSet())
             assertEquals(s.net.switches.size, s.on.size)
@@ -61,17 +62,17 @@ class SwitchesGameTest {
     }
 
     @Test fun deterministicPerSeed() {
-        val a = idle(SwitchesGame.start(7, 5, false), 20_000, 16)
-        val b = idle(SwitchesGame.start(7, 5, false), 20_000, 16)
+        val a = idle(SwitchesGame.start(7, 5, Difficulty.NORMAL), 20_000, 16)
+        val b = idle(SwitchesGame.start(7, 5, Difficulty.NORMAL), 20_000, 16)
         assertEquals(a.net.nodes, b.net.nodes)
         assertEquals(a.copy(net = b.net), b)
-        val c = SwitchesGame.start(8, 5, false)
+        val c = SwitchesGame.start(8, 5, Difficulty.NORMAL)
         assertTrue(c.colors != a.colors || c.on != a.on || c.net.nodes != a.net.nodes)
     }
 
     // Ergebnis haengt nicht an der Bildrate
     @Test fun frameRateIndependent() {
-        val s = SwitchesGame.start(3, 6, false)
+        val s = SwitchesGame.start(3, 6, Difficulty.NORMAL)
         val fine = idle(s, 30_000, 8)
         val coarse = idle(s, 30_000, 97)
         assertEquals(fine.round, coarse.round)
@@ -80,7 +81,7 @@ class SwitchesGameTest {
     }
 
     @Test fun firstBeadLeavesPortalAndRollsEvenly() {
-        var s = SwitchesGame.start(1, 1, false)
+        var s = SwitchesGame.start(1, 1, Difficulty.NORMAL)
         s = SwitchesGame.tick(s, 500)
         assertTrue(s.beads.isEmpty())
         s = SwitchesGame.tick(s, 1_600)
@@ -93,7 +94,7 @@ class SwitchesGameTest {
     // Fairness: von der Abfahrt bis zur ersten Weiche bleibt Zeit zum Schauen und Stellen, in jedem Netz jeder Stufe
     @Test fun timeToFirstSwitch() {
         for (level in 1..SwitchesRules.MAX_LEVEL) {
-            val speed = SwitchesGame.start(0, level, false).speed
+            val speed = SwitchesGame.start(0, level, Difficulty.NORMAL).speed
             val min = if (level == 1) 2_500.0 else 1_800.0
             NetBook.plans.getValue(SwitchesRules.gates(level)).forEachIndexed { i, rows ->
                 for (v in 0 until NetBook.VARIANTS) {
@@ -107,7 +108,7 @@ class SwitchesGameTest {
 
     // Nur eine Perle: alle Weichen auf das Tor gate stellen und ankommen lassen
     private fun lone(seed: Long, gate: (Bead) -> Int): Pair<SwitchesState, Bead> {
-        var s = SwitchesGame.tick(SwitchesGame.start(seed, 2, false), 700).let { it.copy(nextAt = 1e12) }
+        var s = SwitchesGame.tick(SwitchesGame.start(seed, 2, Difficulty.NORMAL), 700).let { it.copy(nextAt = 1e12) }
         val first = s.beads.single()
         for ((slot, on) in s.net.route(gate(first))) if (s.on[slot] != on) s = SwitchesGame.input(s, slot, 700)
         return SwitchesGame.tick(s, s.exitAtGate(first).toLong() + 1) to first
@@ -125,7 +126,7 @@ class SwitchesGameTest {
     }
 
     @Test fun wrongGateIsMissAndLoosensPace() {
-        val start = SwitchesGame.start(21, 2, false)
+        val start = SwitchesGame.start(21, 2, Difficulty.NORMAL)
         val (s, first) = lone(21) { b -> (0 until 4).first { it != b.target } }
         val a = s.arrivals.single()
         assertFalse(a.correct)
@@ -138,7 +139,7 @@ class SwitchesGameTest {
     // Ein perfekter Spieler bringt jede Perle heim, der Takt wird dabei dichter
     @Test fun perfectPlayIsPossibleAndSpeedsUp() {
         for (level in listOf(1, 4, 8, 12)) {
-            val start = SwitchesGame.start(level * 101L, level, false)
+            val start = SwitchesGame.start(level * 101L, level, Difficulty.NORMAL)
             val end = Pilot.play(start, SwitchesRules.DURATION_MS)
             assertTrue(end.round.isOver)
             assertEquals("Stufe $level", 0, end.round.wrong)
@@ -149,7 +150,7 @@ class SwitchesGameTest {
     }
 
     @Test fun inputFlipsOnlyValidSwitch() {
-        var s = SwitchesGame.tick(SwitchesGame.start(4, 3, false), 1_000)
+        var s = SwitchesGame.tick(SwitchesGame.start(4, 3, Difficulty.NORMAL), 1_000)
         val before = s.on
         s = SwitchesGame.input(s, 0, 1_200)
         assertNotEquals(before[0], s.on[0])
@@ -160,7 +161,7 @@ class SwitchesGameTest {
     }
 
     @Test fun overIgnoresInputAndStopsSpawning() {
-        var s = idle(SwitchesGame.start(9, 5, false), SwitchesRules.DURATION_MS + 5_000, 50)
+        var s = idle(SwitchesGame.start(9, 5, Difficulty.NORMAL), SwitchesRules.DURATION_MS + 5_000, 50)
         assertTrue(s.round.isOver)
         assertEquals(SwitchesRules.DURATION_MS, s.round.now)
         assertEquals(s.on, SwitchesGame.input(s, 0, SwitchesRules.DURATION_MS + 6_000).on)
@@ -173,7 +174,7 @@ class SwitchesGameTest {
 
     @Test fun targetsVaryWithoutLongRuns() {
         val all = HashMap<Int, Int>()
-        var x = SwitchesGame.start(5, 8, false)
+        var x = SwitchesGame.start(5, 8, Difficulty.NORMAL)
         var prev = -1
         var run = 0
         var t = 0L
@@ -191,11 +192,11 @@ class SwitchesGameTest {
         assertTrue(all.values.toSet().size >= x.net.gateCount / 2)
     }
 
-    @Test fun relaxedIsSlower() {
-        val a = SwitchesGame.start(2, 4, false)
-        val b = SwitchesGame.start(2, 4, true)
-        assertEquals(a.speed / SwitchesRules.RELAXED, b.speed, 1e-12)
-        assertEquals(a.intervalMs * SwitchesRules.RELAXED, b.intervalMs, 1e-9)
+    @Test fun easyIsSlower() {
+        val a = SwitchesGame.start(2, 4, Difficulty.NORMAL)
+        val b = SwitchesGame.start(2, 4, Difficulty.EASY)
+        assertEquals(a.speed / Difficulty.EASY.pace, b.speed, 1e-12)
+        assertEquals(a.intervalMs * Difficulty.EASY.pace, b.intervalMs, 1e-9)
     }
 
     @Test fun levelAfterRound() {

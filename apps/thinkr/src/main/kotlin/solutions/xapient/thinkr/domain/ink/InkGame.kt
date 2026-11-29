@@ -1,6 +1,7 @@
 package solutions.xapient.thinkr.domain.ink
 
 import solutions.xapient.thinkr.domain.Bands
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.MiniGame
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.Round
@@ -35,7 +36,6 @@ object InkRules {
     const val TINTED_LEFT = 10
     const val POINTS = 50
     const val GAP_MS = 140L
-    const val RELAXED = 1.5
     const val DECK = 400
 
     // Spielarten: 4 Farben (1–5), 6 Farben (6–9), dazu farbiges linkes Wort (10–16)
@@ -102,13 +102,13 @@ data class InkState(
     val index: Int,
     val shownAt: Long,
     val stair: Staircase,
-    val relaxed: Boolean,
+    val difficulty: Difficulty,
     val safe: Boolean,
     val last: InkAnswer? = null,
 ) : Play {
     override val level: Int get() = InkRules.bands.levelOf(modeStart, stair.value)
     val card: InkCard get() = cards[index]
-    val deadlineMs: Long get() = (stair.value * if (relaxed) InkRules.RELAXED else 1.0).toLong()
+    val deadlineMs: Long get() = (stair.value * difficulty.pace).toLong()
     val dueAt: Long get() = shownAt + deadlineMs
 }
 
@@ -116,13 +116,13 @@ data class InkState(
 object InkGame : MiniGame<InkState, Boolean> {
     override fun startLevel(saved: Int): Int = InkRules.bands.warmUp(saved)
 
-    override fun start(seed: Long, level: Int, relaxed: Boolean): InkState = start(seed, level, relaxed, false)
+    override fun start(seed: Long, level: Int, difficulty: Difficulty): InkState = start(seed, level, difficulty, false)
 
-    override fun start(seed: Long, level: Int, relaxed: Boolean, safeColors: Boolean): InkState {
+    override fun start(seed: Long, level: Int, difficulty: Difficulty, safeColors: Boolean): InkState {
         val l = level.coerceIn(1, InkRules.MAX_LEVEL)
         val m = InkRules.bands.modeStart(l)
         val cards = InkDeck.deal(Random(seed), InkRules.DECK, InkRules.colors(m, safeColors), InkRules.incongruent(l), InkRules.tintLeft(m))
-        return InkState(Round(), l, m, cards, 0, 0, InkRules.bands.stairFor(m, l), relaxed, safeColors)
+        return InkState(Round(), l, m, cards, 0, 0, InkRules.bands.stairFor(m, l), difficulty, safeColors)
     }
 
     override fun tick(s: InkState, t: Long): InkState {

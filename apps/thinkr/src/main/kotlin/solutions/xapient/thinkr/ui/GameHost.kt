@@ -56,6 +56,7 @@ import solutions.xapient.thinkr.GameDef
 import solutions.xapient.thinkr.R
 import solutions.xapient.thinkr.TonePlayer
 import solutions.xapient.thinkr.domain.Combo
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.Tones
 
@@ -73,7 +74,7 @@ fun <S : Play, I> GameHost(
     def: GameDef<S, I>,
     seed: Long,
     level: Int,
-    relaxed: Boolean,
+    difficulty: Difficulty,
     haptics: Haptics?,
     tones: TonePlayer?,
     onFinish: (Play) -> Unit,
@@ -84,7 +85,7 @@ fun <S : Play, I> GameHost(
     initialCount: Int = COUNT_FROM,
     safeColors: Boolean = false,
 ) {
-    var state by remember { mutableStateOf(initial ?: def.game.start(seed, level, relaxed, safeColors)) }
+    var state by remember { mutableStateOf(initial ?: def.game.start(seed, level, difficulty, safeColors)) }
     var phase by remember { mutableStateOf(initialPhase) }
     var count by remember { mutableIntStateOf(if (initialPhase == Phase.COUNTDOWN) initialCount else 0) }
     // Spielzeit in ns; steht ausserhalb von PLAYING

@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.Round
 import kotlin.math.abs
 
@@ -72,7 +73,7 @@ class SlalomGameTest {
 
     @Test fun perfectDriverNeverCrashes() {
         for (level in listOf(1, 6, 11, 14)) {
-            val end = autopilot(g.start(level * 7L, level, false), Round.DURATION_MS + 100)
+            val end = autopilot(g.start(level * 7L, level, Difficulty.NORMAL), Round.DURATION_MS + 100)
             assertEquals("$level", 0, end.crashes)
             assertTrue(end.round.isOver)
             assertEquals(Round.DURATION_MS, end.round.now)
@@ -81,7 +82,7 @@ class SlalomGameTest {
     }
 
     @Test fun cleanDrivingSpeedsUpAndRaisesLevelAtMostThree() {
-        val s = g.start(3, 4, false)
+        val s = g.start(3, 4, Difficulty.NORMAL)
         val end = autopilot(s, Round.DURATION_MS)
         // 60 s sauber: fuenfmal schneller (nach 10, 20, … 50 s)
         assertEquals(SlalomRules.speed(4) * Math.pow(SlalomRules.SPEED_UP, 5.0), end.speed, 1e-6)
@@ -89,7 +90,7 @@ class SlalomGameTest {
     }
 
     @Test fun crashCostsLifeSpeedAndShakes() {
-        val (s, row) = facing(g.start(5, 3, false))
+        val (s, row) = facing(g.start(5, 3, Difficulty.NORMAL))
         val v = s.speed
         val t = s.round.now + ((row.z - s.z) / v * 1000).toLong() + 20
         val x = g.tick(s, t)
@@ -102,7 +103,7 @@ class SlalomGameTest {
     }
 
     @Test fun threeCrashesEndTheRound() {
-        var s = g.start(5, 3, false)
+        var s = g.start(5, 3, Difficulty.NORMAL)
         while (!s.round.isOver) {
             val (f, row) = facing(s)
             if (f.round.isOver) break
@@ -117,7 +118,7 @@ class SlalomGameTest {
     }
 
     @Test fun laneChangeCountsFromItsMiddle() {
-        val s = g.start(1, 2, false)
+        val s = g.start(1, 2, Difficulty.NORMAL)
         val x = g.input(s, -1, 100)
         assertEquals(0, x.lane)
         assertEquals(1, x.laneFrom)
@@ -130,7 +131,7 @@ class SlalomGameTest {
     }
 
     @Test fun dodgingJustInTimeIsANearMiss() {
-        val (s, row) = facing(g.start(8, 3, false))
+        val (s, row) = facing(g.start(8, 3, Difficulty.NORMAL))
         val passAt = s.round.now + ((row.z - s.z) / s.speed * 1000).toLong()
         val dir = if (row.safe > s.lane) 1 else -1
         // erst 300 ms vor der Reihe wechseln
@@ -144,8 +145,8 @@ class SlalomGameTest {
     }
 
     @Test fun resultIndependentOfFrameRate() {
-        val a = g.tick(g.start(4, 6, false), 30_000)
-        var b = g.start(4, 6, false)
+        val a = g.tick(g.start(4, 6, Difficulty.NORMAL), 30_000)
+        var b = g.start(4, 6, Difficulty.NORMAL)
         var t = 0L
         while (t < 30_000) {
             t += 17
@@ -157,9 +158,9 @@ class SlalomGameTest {
         assertEquals(a.z, b.z, 0.05)
     }
 
-    @Test fun relaxedIsSlowerButRatedTheSame() {
-        val r = g.start(2, 6, true)
-        assertEquals(SlalomRules.speed(6) / SlalomRules.RELAXED, r.speed, 1e-9)
+    @Test fun easyIsSlowerButRatedTheSame() {
+        val r = g.start(2, 6, Difficulty.EASY)
+        assertEquals(SlalomRules.speed(6) / Difficulty.EASY.pace, r.speed, 1e-9)
         assertEquals(6, r.level)
     }
 

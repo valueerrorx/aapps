@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import solutions.xapient.thinkr.domain.Difficulty
 import kotlin.random.Random
 
 class DropsGameTest {
@@ -17,7 +18,7 @@ class DropsGameTest {
 
     // Zustand mit festen Tropfen, ohne dass vor until neue kommen
     private fun with(vararg drops: Drop, level: Int = 3, until: Long = 100_000): DropsState =
-        g.start(1, level, false).copy(drops = drops.toList(), nextId = 100, nextSpawnAt = until)
+        g.start(1, level, Difficulty.NORMAL).copy(drops = drops.toList(), nextId = 100, nextSpawnAt = until)
 
     private fun drop(id: Int, a: Int, op: Op, b: Int, at: Long = 0, fall: Long = 5_000, glow: Boolean = false) =
         Drop(id, Sum(a, op, b), 0.5f, at, fall, glow)
@@ -60,7 +61,7 @@ class DropsGameTest {
     }
 
     @Test fun dropsFallInOnTime() {
-        var s = g.start(3, 1, false)
+        var s = g.start(3, 1, Difficulty.NORMAL)
         s = g.tick(s, DropsRules.FIRST_MS - 1)
         assertTrue(s.drops.isEmpty())
         s = g.tick(s, DropsRules.FIRST_MS)
@@ -73,7 +74,7 @@ class DropsGameTest {
     }
 
     @Test fun landingRaisesWaterAndThreeEndTheRound() {
-        var s = g.start(3, 2, false)
+        var s = g.start(3, 2, Difficulty.NORMAL)
         s = g.tick(s, 60_000)
         assertTrue(s.full)
         assertEquals(DropsRules.LIVES, s.splashes)
@@ -87,8 +88,8 @@ class DropsGameTest {
     }
 
     @Test fun resultIndependentOfFrameRate() {
-        val a = g.tick(g.start(8, 6, false), 40_000)
-        var b = g.start(8, 6, false)
+        val a = g.tick(g.start(8, 6, Difficulty.NORMAL), 40_000)
+        var b = g.start(8, 6, Difficulty.NORMAL)
         var t = 0L
         while (t < 40_000) {
             t += 16
@@ -181,15 +182,15 @@ class DropsGameTest {
         assertEquals(DropsRules.BOOST, s.boost, 1e-9)
     }
 
-    @Test fun relaxedFallsSlower() {
-        val a = g.tick(g.start(2, 4, false), DropsRules.FIRST_MS)
-        val b = g.tick(g.start(2, 4, true), DropsRules.FIRST_MS)
+    @Test fun easyFallsSlower() {
+        val a = g.tick(g.start(2, 4, Difficulty.NORMAL), DropsRules.FIRST_MS)
+        val b = g.tick(g.start(2, 4, Difficulty.EASY), DropsRules.FIRST_MS)
         assertEquals((DropsRules.fallMs(4) * 1.5).toLong(), b.drops[0].fallMs)
         assertTrue(b.drops[0].fallMs > a.drops[0].fallMs)
     }
 
     @Test fun noInputAfterTheEnd() {
-        val s = g.tick(g.start(3, 2, false), 60_000)
+        val s = g.tick(g.start(3, 2, Difficulty.NORMAL), 60_000)
         assertEquals(s, g.input(s, 4, 61_000))
     }
 

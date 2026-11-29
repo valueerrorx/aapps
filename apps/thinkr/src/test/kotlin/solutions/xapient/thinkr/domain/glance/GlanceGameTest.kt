@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.Round
 
 class GlanceGameTest {
@@ -36,7 +37,7 @@ class GlanceGameTest {
 
     @Test fun flashLastsTheStaircaseFrames() {
         for (rung in GlanceRules.FRAMES.indices) {
-            val s = g.start(5, 1, false).let { it.copy(rung = rung).let { r -> r.copy(trial = g.newTrial(r, 0, 0)) } }
+            val s = g.start(5, 1, Difficulty.NORMAL).let { it.copy(rung = rung).let { r -> r.copy(trial = g.newTrial(r, 0, 0)) } }
             val (x, frames) = run(s)
             assertEquals("$rung", GlanceRules.FRAMES[rung], frames)
             assertFalse(x.trial.void)
@@ -45,7 +46,7 @@ class GlanceGameTest {
 
     @Test fun highRefreshShowsTheSameTime() {
         // 120 Hz: doppelt so viele Frames, gleiche Zeit
-        val s = g.start(5, 1, false).let { it.copy(rung = 12, frameMs = 8.3).let { r -> r.copy(trial = g.newTrial(r, 0, 0)) } }
+        val s = g.start(5, 1, Difficulty.NORMAL).let { it.copy(rung = 12, frameMs = 8.3).let { r -> r.copy(trial = g.newTrial(r, 0, 0)) } }
         var x = s
         var t = 0.0
         var n = 0
@@ -59,7 +60,7 @@ class GlanceGameTest {
     }
 
     @Test fun droppedFramesVoidTheTrial() {
-        var x = g.start(5, 1, false).let { it.copy(rung = 13).let { r -> r.copy(trial = g.newTrial(r, 0, 0)) } }
+        var x = g.start(5, 1, Difficulty.NORMAL).let { it.copy(rung = 13).let { r -> r.copy(trial = g.newTrial(r, 0, 0)) } }
         var t = 0L
         while (x.phase() == GlancePhase.FIX) {
             t += 16
@@ -78,7 +79,7 @@ class GlanceGameTest {
     }
 
     @Test fun pauseDuringFlashVoidsTheTrial() {
-        var x = g.start(5, 1, false)
+        var x = g.start(5, 1, Difficulty.NORMAL)
         var t = 0L
         while (x.phase() != GlancePhase.FLASH) {
             t += 16
@@ -96,7 +97,7 @@ class GlanceGameTest {
     }
 
     @Test fun phasesInOrder() {
-        var x = g.start(2, 3, false)
+        var x = g.start(2, 3, Difficulty.NORMAL)
         assertEquals(GlancePhase.FIX, x.phase())
         val seen = mutableListOf(x.phase())
         var t = 0L
@@ -110,7 +111,7 @@ class GlanceGameTest {
     }
 
     @Test fun bothPartsNeededInAnyOrder() {
-        val (x, _) = run(g.start(3, 2, false))
+        val (x, _) = run(g.start(3, 2, Difficulty.NORMAL))
         val tr = x.trial
         val a = g.input(x, GlanceInput.Spot(tr.spot), x.round.now + 100)
         assertFalse(a.trial.done)
@@ -124,7 +125,7 @@ class GlanceGameTest {
     }
 
     @Test fun wrongCenterIsAMiss() {
-        val (x, _) = run(g.start(3, 2, false))
+        val (x, _) = run(g.start(3, 2, Difficulty.NORMAL))
         val other = if (x.trial.mark == Mark.ORB) Mark.DIAMOND else Mark.ORB
         val a = g.input(g.input(x, GlanceInput.Center(other), x.round.now + 10), GlanceInput.Spot(x.trial.spot), x.round.now + 20)
         assertEquals(1, a.round.wrong)
@@ -132,7 +133,7 @@ class GlanceGameTest {
     }
 
     @Test fun noAnswerBeforeTheMaskIsGone() {
-        var x = g.start(3, 2, false)
+        var x = g.start(3, 2, Difficulty.NORMAL)
         assertNull(g.input(x, GlanceInput.Spot(0), 10).trial.saidSpot)
         var t = 0L
         while (x.phase() != GlancePhase.MASK) {
@@ -143,7 +144,7 @@ class GlanceGameTest {
     }
 
     @Test fun staircaseTwoRightOneStepFaster() {
-        var s = g.start(7, 1, false)
+        var s = g.start(7, 1, Difficulty.NORMAL)
         assertEquals(0, s.rung)
         s = answer(s, true)
         assertEquals(0, s.rung)
@@ -156,12 +157,12 @@ class GlanceGameTest {
     }
 
     @Test fun levelFollowsDisplayTime() {
-        val s = g.start(7, 1, false)
+        val s = g.start(7, 1, Difficulty.NORMAL)
         assertEquals(1, s.level)
         assertEquals(2, s.copy(rung = 3).level)
         // ganz unten: hoechstens eine Spielart hinauf
         assertEquals(7, s.copy(rung = GlanceRules.FRAMES.lastIndex).level)
-        val two = g.start(7, 9, false)
+        val two = g.start(7, 9, Difficulty.NORMAL)
         assertEquals(7, two.modeStart)
         assertEquals(9, two.level)
         assertEquals(2, two.rings)
@@ -169,9 +170,9 @@ class GlanceGameTest {
     }
 
     @Test fun fieldGrowsWithMode() {
-        assertEquals(1, g.start(1, 3, false).rings)
-        assertEquals(2, g.start(1, 8, false).rings)
-        val three = g.start(1, 15, false)
+        assertEquals(1, g.start(1, 3, Difficulty.NORMAL).rings)
+        assertEquals(2, g.start(1, 8, Difficulty.NORMAL).rings)
+        val three = g.start(1, 15, Difficulty.NORMAL)
         assertEquals(3, three.rings)
         assertEquals(GlanceRules.decoys(15), three.trial.decoys.size)
         assertFalse(three.trial.spot in three.trial.decoys)
@@ -179,7 +180,7 @@ class GlanceGameTest {
     }
 
     @Test fun targetsSpreadOverRingsAndSpots() {
-        val s = g.start(11, 15, false)
+        val s = g.start(11, 15, Difficulty.NORMAL)
         val trials = (0 until 600).map { g.newTrial(s, it, 0) }
         val rings = trials.groupingBy { Spots.ring(it.spot) }.eachCount()
         assertEquals(3, rings.size)
@@ -190,11 +191,11 @@ class GlanceGameTest {
         assertTrue(trials.all { it.fixMs in GlanceRules.FIX_MIN_MS..GlanceRules.FIX_MAX_MS })
     }
 
-    @Test fun relaxedShowsLongerButAtLeast150ms() {
-        val r = g.start(3, 1, true)
+    @Test fun easyShowsLongerButAtLeast150ms() {
+        val r = g.start(3, 1, Difficulty.EASY)
         assertEquals(45, g.framesFor(r))
-        assertEquals(GlanceRules.RELAXED_MIN_FRAMES, g.framesFor(r.copy(rung = GlanceRules.FRAMES.lastIndex)))
-        assertEquals(3, g.framesFor(g.start(3, 1, false).copy(rung = GlanceRules.FRAMES.lastIndex)))
+        assertEquals(GlanceRules.EASY_MIN_FRAMES, g.framesFor(r.copy(rung = GlanceRules.FRAMES.lastIndex)))
+        assertEquals(3, g.framesFor(g.start(3, 1, Difficulty.NORMAL).copy(rung = GlanceRules.FRAMES.lastIndex)))
     }
 
     @Test fun warmUpStaysInMode() {
@@ -204,7 +205,7 @@ class GlanceGameTest {
     }
 
     @Test fun roundEndsAtSixtySeconds() {
-        var s = g.start(4, 2, false)
+        var s = g.start(4, 2, Difficulty.NORMAL)
         while (!s.round.isOver && !s.trial.done) s = answer(s, true)
         val end = g.tick(s, Round.DURATION_MS + 100)
         assertTrue(end.round.isOver)

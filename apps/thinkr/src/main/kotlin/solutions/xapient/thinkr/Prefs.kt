@@ -3,6 +3,7 @@ package solutions.xapient.thinkr
 import android.content.Context
 import androidx.core.content.edit
 import solutions.xapient.thinkr.domain.Codec
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.Journal
 
 // Fortschritt, Verlauf und Einstellungen; Backup ist aus
@@ -21,9 +22,9 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("sound", false)
         set(v) = sp.edit { putBoolean("sound", v) }
 
-    var relaxed: Boolean
-        get() = sp.getBoolean("relaxed", false)
-        set(v) = sp.edit { putBoolean("relaxed", v) }
+    var difficulty: Difficulty
+        get() = Difficulty.of(sp.getString("difficulty", null)) ?: Difficulty.NORMAL
+        set(v) = sp.edit { putString("difficulty", v.key) }
 
     // Farbenblind-Modus: Tinte nur mit den vier sicheren Farben
     var safeColors: Boolean

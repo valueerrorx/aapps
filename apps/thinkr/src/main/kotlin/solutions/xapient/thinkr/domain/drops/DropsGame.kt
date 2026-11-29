@@ -1,5 +1,6 @@
 package solutions.xapient.thinkr.domain.drops
 
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.MiniGame
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.Round
@@ -45,7 +46,6 @@ object DropsRules {
     const val GLOW_SHARE = 0.06
     const val FIRST_MS = 500L
     const val RETRY_MS = 250L
-    const val RELAXED = 1.5
 
     // Sicherheitsnetz: die Runde endet sonst ueber das volle Becken
     const val MAX_MS = 15 * 60_000L
@@ -128,7 +128,7 @@ data class DropsState(
     override val round: Round,
     override val startLevel: Int,
     val seed: Long,
-    val relaxed: Boolean,
+    val difficulty: Difficulty,
     val stage: Int,
     val run: Int,
     val boost: Double,
@@ -143,7 +143,7 @@ data class DropsState(
 ) : Play {
     override val level: Int get() = stage
     val full: Boolean get() = splashes >= DropsRules.LIVES
-    private val scale: Double get() = if (relaxed) DropsRules.RELAXED else 1.0
+    private val scale: Double get() = difficulty.pace
     val fallMs: Long get() = (DropsRules.fallMs(stage) * boost * scale).toLong()
     val spawnMs: Long get() = (DropsRules.spawnMs(stage) * boost * scale).toLong()
 }
@@ -154,9 +154,9 @@ object DropsGame : MiniGame<DropsState, Int> {
 
     override fun startLevel(saved: Int): Int = (saved.coerceIn(1, DropsRules.MAX_LEVEL) - 2).coerceAtLeast(1)
 
-    override fun start(seed: Long, level: Int, relaxed: Boolean): DropsState {
+    override fun start(seed: Long, level: Int, difficulty: Difficulty): DropsState {
         val l = level.coerceIn(1, DropsRules.MAX_LEVEL)
-        return DropsState(Round(durationMs = DropsRules.MAX_MS), l, seed, relaxed, l, 0, 1.0, emptyList(), 0, DropsRules.FIRST_MS)
+        return DropsState(Round(durationMs = DropsRules.MAX_MS), l, seed, difficulty, l, 0, 1.0, emptyList(), 0, DropsRules.FIRST_MS)
     }
 
     fun spawn(s: DropsState, at: Long): DropsState {

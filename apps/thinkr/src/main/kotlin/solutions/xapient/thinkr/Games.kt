@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import solutions.xapient.aapps.core.ui.Haptics
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.GameId
 import solutions.xapient.thinkr.domain.MiniGame
 import solutions.xapient.thinkr.domain.Play
@@ -65,19 +66,19 @@ class GameDef<S : Play, I>(
     fun Host(
         seed: Long,
         level: Int,
-        relaxed: Boolean,
+        difficulty: Difficulty,
         haptics: Haptics?,
         tones: TonePlayer?,
         onFinish: (Play) -> Unit,
         onQuit: () -> Unit,
         safeColors: Boolean = false,
-    ) = GameHost(this, seed, level, relaxed, haptics, tones, onFinish, onQuit, safeColors = safeColors)
+    ) = GameHost(this, seed, level, difficulty, haptics, tones, onFinish, onQuit, safeColors = safeColors)
 
     // fuer Screenshots: fester Stand, keine Uhr
     @Composable
     fun Frozen(state: Play, phase: Phase, count: Int = 0) {
         @Suppress("UNCHECKED_CAST")
-        GameHost(this, 0, 1, false, null, null, {}, {}, initial = state as S, initialPhase = phase, frozen = true, initialCount = count)
+        GameHost(this, 0, 1, Difficulty.NORMAL, null, null, {}, {}, initial = state as S, initialPhase = phase, frozen = true, initialCount = count)
     }
 }
 

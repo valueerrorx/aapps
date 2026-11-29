@@ -12,7 +12,7 @@
     <string name="note_glance">Glance: keep your eyes on the cross in the middle. For a split second a shape flashes there and a star somewhere on the rings around it. Pick the shape with the two buttons and tap where the star was, in any order. Only both right counts. Two right answers make the flash shorter, a wrong one makes it longer. Short flashes depend on the screen: if a flash was shown noticeably too long or too short, the task does not count. On tablets and in landscape the field is bigger and feels different.</string>
     <string name="note_slalom">Slalom: your glider races through a crystal canyon at night. Tap the left or right half of the screen to switch lanes and dodge pillars and rocks, some of them slide sideways. Three hits end the round early. Every ten seconds without a hit it gets faster, a hit slows it down. A close dodge earns a bonus.</string>
     <string name="note_daily">Every day thinkr picks up to three games for you. A game counts as soon as you have played a round of it today. One missed day per week does not break your streak.</string>
-    <string name="note_relaxed">Relaxed gives you half again as much time, with slower cards and lights, and keeps its own levels and best scores.</string>
+    <string name="note_difficulty">The difficulty in the settings applies to all games: Relaxed gives you half again as much time, Challenging a fifth less. Each difficulty keeps its own levels and best scores.</string>
     <string name="note_access">The games run against the clock and are hardly playable with a screen reader.</string>
     <string name="note_health">For fun. Not a medical device, no health claims.</string>
 
@@ -122,8 +122,10 @@
     <string name="finish">Done</string>
 
     <string name="group_play">Play</string>
-    <string name="relaxed">Relaxed</string>
-    <string name="relaxed_sub">50% more time, own levels and best scores</string>
+    <string name="difficulty">Difficulty</string>
+    <string name="difficulty_easy">Relaxed</string>
+    <string name="difficulty_normal">Normal</string>
+    <string name="difficulty_hard">Challenging</string>
     <string name="safe_colors">Colour-blind mode</string>
     <string name="safe_colors_sub">Ink uses only four colours that stay apart with red-green weakness</string>
     <string name="group_device">Device</string>

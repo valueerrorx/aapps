@@ -11,7 +11,7 @@
     <string name="note_glance">Rundblick: Schau aufs Kreuz in der Mitte. Für einen Augenblick blitzt dort eine Form auf und irgendwo auf den Ringen ein Stern. Wähle die Form mit den zwei Tasten und tippe an, wo der Stern war, in beliebiger Reihenfolge. Nur beides richtig zählt. Zwei richtige Antworten machen den Blitz kürzer, eine falsche länger. Kurze Blitze hängen am Bildschirm: Stand ein Blitz merklich zu lang oder zu kurz, zählt die Aufgabe nicht. Auf Tablets und quer ist das Feld größer und wirkt anders.</string>
     <string name="note_slalom">Slalom: Dein Gleiter rast nachts durch eine Kristallschlucht. Tippe auf die linke oder rechte Bildschirmhälfte, um die Spur zu wechseln und Säulen und Felsen auszuweichen, manche rutschen zur Seite. Drei Treffer beenden die Runde früher. Alle zehn Sekunden ohne Treffer wird es schneller, ein Treffer bremst. Knappes Ausweichen bringt einen Bonus.</string>
     <string name="note_daily">Jeden Tag stellt thinkr bis zu drei Spiele zusammen. Ein Spiel zählt, sobald du heute eine Runde davon gespielt hast. Ein verpasster Tag pro Woche unterbricht die Serie nicht.</string>
-    <string name="note_relaxed">Gemächlich gibt dir die Hälfte mehr Zeit, mit langsameren Karten und Perlen, und führt eigene Stufen und Bestwerte.</string>
+    <string name="note_difficulty">Die Schwierigkeit in den Einstellungen gilt für alle Spiele: Entspannt gibt dir die Hälfte mehr Zeit, Fordernd ein Fünftel weniger. Jede Schwierigkeit führt eigene Stufen und Bestwerte.</string>
     <string name="note_access">Die Spiele laufen auf Zeit und sind mit einem Screenreader kaum spielbar.</string>
     <string name="note_health">Unterhaltung. Kein Medizinprodukt, keine Gesundheitsversprechen.</string>
 
@@ -119,8 +119,10 @@
     <string name="finish">Fertig</string>
 
     <string name="group_play">Spielen</string>
-    <string name="relaxed">Gemächlich</string>
-    <string name="relaxed_sub">50 % mehr Zeit, eigene Stufen und Bestwerte</string>
+    <string name="difficulty">Schwierigkeit</string>
+    <string name="difficulty_easy">Entspannt</string>
+    <string name="difficulty_normal">Normal</string>
+    <string name="difficulty_hard">Fordernd</string>
     <string name="safe_colors">Farbenblind-Modus</string>
     <string name="safe_colors_sub">Tinte nur mit vier Farben, die auch bei Rot-Grün-Schwäche unterscheidbar sind</string>
     <string name="group_device">Gerät</string>

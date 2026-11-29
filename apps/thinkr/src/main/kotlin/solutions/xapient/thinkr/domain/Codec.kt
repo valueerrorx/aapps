@@ -7,14 +7,14 @@ object Codec {
 
     fun encode(j: Journal): String = buildString {
         append(HEADER)
-        j.progress.entries.sortedWith(compareBy({ it.key.id.ordinal }, { it.key.relaxed })).forEach { (k, p) ->
-            append("\nP|").append(k.id.key).append('|').append(flag(k.relaxed))
+        j.progress.entries.sortedWith(compareBy({ it.key.id.ordinal }, { it.key.difficulty.key })).forEach { (k, p) ->
+            append("\nP|").append(k.id.key).append('|').append(k.difficulty.key)
             append('|').append(p.level).append('|').append(p.best).append('|').append(p.plays)
         }
         j.history.forEach { r ->
             append("\nR|").append(r.day).append('|').append(r.id.key).append('|').append(r.score)
             append('|').append(r.level).append('|').append(r.accuracy).append('|').append(r.durationMs)
-            append('|').append(flag(r.relaxed))
+            append('|').append(r.difficulty.key)
         }
         j.dailyDone.sorted().forEach { append("\nD|").append(it) }
     }
@@ -36,22 +36,14 @@ object Codec {
         return Journal(progress, history.takeLast(Journal.KEEP_ROUNDS), done)
     }
 
-    private fun flag(b: Boolean) = if (b) "1" else "0"
-
-    private fun bool(s: String): Boolean? = when (s) {
-        "0" -> false
-        "1" -> true
-        else -> null
-    }
-
     private fun progress(f: List<String>): Pair<ProgressKey, GameProgress>? {
         if (f.size != 6) return null
         val id = GameId.of(f[1]) ?: return null
-        val relaxed = bool(f[2]) ?: return null
+        val difficulty = Difficulty.of(f[2]) ?: return null
         val level = f[3].toIntOrNull()?.takeIf { it in 1..MAX_LEVEL } ?: return null
         val best = f[4].toIntOrNull()?.takeIf { it >= 0 } ?: return null
         val plays = f[5].toIntOrNull()?.takeIf { it >= 0 } ?: return null
-        return ProgressKey(id, relaxed) to GameProgress(level, best, plays)
+        return ProgressKey(id, difficulty) to GameProgress(level, best, plays)
     }
 
     private fun result(f: List<String>): RoundResult? {
@@ -62,7 +54,7 @@ object Codec {
         val level = f[4].toIntOrNull()?.takeIf { it in 1..MAX_LEVEL } ?: return null
         val acc = f[5].toIntOrNull()?.takeIf { it in 0..100 } ?: return null
         val dur = f[6].toLongOrNull()?.takeIf { it >= 0 } ?: return null
-        val relaxed = bool(f[7]) ?: return null
-        return RoundResult(day, id, score, level, acc, dur, relaxed)
+        val difficulty = Difficulty.of(f[7]) ?: return null
+        return RoundResult(day, id, score, level, acc, dur, difficulty)
     }
 }

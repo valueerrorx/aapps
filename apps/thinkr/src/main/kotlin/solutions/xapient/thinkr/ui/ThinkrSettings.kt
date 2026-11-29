@@ -15,11 +15,13 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import solutions.xapient.aapps.core.ui.AboutScreen
 import solutions.xapient.aapps.core.ui.SettingsAction
+import solutions.xapient.aapps.core.ui.SettingsChoice
 import solutions.xapient.aapps.core.ui.SettingsDivider
 import solutions.xapient.aapps.core.ui.SettingsGroup
 import solutions.xapient.aapps.core.ui.SettingsScreen
 import solutions.xapient.aapps.core.ui.SettingsToggle
 import solutions.xapient.thinkr.R
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.GameId
 
 // Stufe je Spiel zum Zuruecksetzen (zweimal tippen)
@@ -27,8 +29,8 @@ data class LevelItem(val id: GameId, val name: String, val level: Int)
 
 @Composable
 fun ThinkrSettings(
-    relaxed: Boolean,
-    onRelaxed: (Boolean) -> Unit,
+    difficulty: Difficulty,
+    onDifficulty: (Difficulty) -> Unit,
     safeColors: Boolean,
     onSafeColors: (Boolean) -> Unit,
     haptics: Boolean,
@@ -46,7 +48,16 @@ fun ThinkrSettings(
     if (confirm != null && confirmInitially == null) LaunchedEffect(confirm) { delay(3000); confirm = null }
     SettingsScreen(onBack) {
         SettingsGroup(stringResource(R.string.group_play)) {
-            SettingsToggle(stringResource(R.string.relaxed), relaxed, onRelaxed, stringResource(R.string.relaxed_sub))
+            SettingsChoice(
+                stringResource(R.string.difficulty),
+                listOf(
+                    Difficulty.EASY to stringResource(R.string.difficulty_easy),
+                    Difficulty.NORMAL to stringResource(R.string.difficulty_normal),
+                    Difficulty.HARD to stringResource(R.string.difficulty_hard),
+                ),
+                difficulty,
+                onDifficulty,
+            )
             SettingsDivider()
             SettingsToggle(stringResource(R.string.safe_colors), safeColors, onSafeColors, stringResource(R.string.safe_colors_sub))
         }
@@ -97,7 +108,7 @@ fun ThinkrAbout(versionName: String, onBack: () -> Unit) {
             stringResource(R.string.note_glance),
             stringResource(R.string.note_slalom),
             stringResource(R.string.note_daily),
-            stringResource(R.string.note_relaxed),
+            stringResource(R.string.note_difficulty),
             stringResource(R.string.note_access),
             stringResource(R.string.note_health),
         ),

@@ -19,8 +19,8 @@ enum class GameId(val key: String) {
 
 data class GameProgress(val level: Int = 1, val best: Int = 0, val plays: Int = 0)
 
-// Gemaechlich hat eigene Stufe und eigenen Bestwert
-data class ProgressKey(val id: GameId, val relaxed: Boolean)
+// Jede Schwierigkeit hat eigene Stufe und eigenen Bestwert
+data class ProgressKey(val id: GameId, val difficulty: Difficulty)
 
 data class RoundResult(
     val day: Int,
@@ -29,7 +29,7 @@ data class RoundResult(
     val level: Int,
     val accuracy: Int,
     val durationMs: Long,
-    val relaxed: Boolean,
+    val difficulty: Difficulty,
 )
 
 // Alles Gespeicherte: Fortschritt je Spiel, Rundenverlauf, Tage mit erledigtem Tagestraining
@@ -38,7 +38,7 @@ data class Journal(
     val history: List<RoundResult> = emptyList(),
     val dailyDone: Set<Int> = emptySet(),
 ) {
-    fun progress(id: GameId, relaxed: Boolean): GameProgress = progress[ProgressKey(id, relaxed)] ?: GameProgress()
+    fun progress(id: GameId, difficulty: Difficulty): GameProgress = progress[ProgressKey(id, difficulty)] ?: GameProgress()
 
     fun playedOn(day: Int): Set<GameId> = history.asSequence().filter { it.day == day }.map { it.id }.toSet()
 
@@ -47,8 +47,8 @@ data class Journal(
 
     // Runde eintragen; ist damit das Tagestraining komplett, zaehlt der Tag
     fun record(r: RoundResult, daily: List<GameId>): Journal {
-        val key = ProgressKey(r.id, r.relaxed)
-        val old = progress(r.id, r.relaxed)
+        val key = ProgressKey(r.id, r.difficulty)
+        val old = progress(r.id, r.difficulty)
         val p = progress + (key to GameProgress(r.level, maxOf(old.best, r.score), old.plays + 1))
         val minDay = Days.add(r.day, -KEEP_DAYS)
         val h = (history + r).filter { it.day > minDay }.takeLast(KEEP_ROUNDS)
@@ -58,7 +58,7 @@ data class Journal(
         return next.copy(dailyDone = done)
     }
 
-    // Stufe beider Spielarten zurueck auf 1, Bestwerte bleiben
+    // Stufe aller Schwierigkeiten zurueck auf 1, Bestwerte bleiben
     fun resetLevel(id: GameId): Journal =
         copy(progress = progress.mapValues { (k, v) -> if (k.id == id) v.copy(level = 1) else v })
 

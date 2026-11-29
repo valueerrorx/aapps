@@ -1,6 +1,7 @@
 package solutions.xapient.thinkr.domain.swarm
 
 import solutions.xapient.thinkr.domain.Bands
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.MiniGame
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.Round
@@ -65,7 +66,6 @@ object SwarmRules {
     const val HOLLOW = 10
     const val POINTS = 40
     const val GAP_MS = 220L
-    const val RELAXED = 1.5
     const val DECK = 400
     const val MAX_RUN = 3
     const val HOLLOW_SHARE = 0.4
@@ -141,13 +141,13 @@ data class SwarmState(
     val index: Int,
     val shownAt: Long,
     val stair: Staircase,
-    val relaxed: Boolean,
+    val difficulty: Difficulty,
     val jitter: Double,
     val last: SwarmAnswer? = null,
 ) : Play {
     override val level: Int get() = SwarmRules.bands.levelOf(modeStart, stair.value)
     val flock: Flock get() = flocks[index]
-    val deadlineMs: Long get() = (stair.value * if (relaxed) SwarmRules.RELAXED else 1.0).toLong()
+    val deadlineMs: Long get() = (stair.value * difficulty.pace).toLong()
     val dueAt: Long get() = shownAt + deadlineMs
     val hollowRule: Boolean get() = modeStart >= SwarmRules.HOLLOW
 }
@@ -156,11 +156,11 @@ data class SwarmState(
 object SwarmGame : MiniGame<SwarmState, Dir> {
     override fun startLevel(saved: Int): Int = SwarmRules.bands.warmUp(saved)
 
-    override fun start(seed: Long, level: Int, relaxed: Boolean): SwarmState {
+    override fun start(seed: Long, level: Int, difficulty: Difficulty): SwarmState {
         val l = level.coerceIn(1, SwarmRules.MAX_LEVEL)
         val m = SwarmRules.bands.modeStart(l)
         val flocks = SwarmDeck.deal(Random(seed), SwarmRules.DECK, l, m >= SwarmRules.HOLLOW)
-        return SwarmState(Round(), l, m, flocks, 0, 0, SwarmRules.bands.stairFor(m, l), relaxed, SwarmRules.jitter(l))
+        return SwarmState(Round(), l, m, flocks, 0, 0, SwarmRules.bands.stairFor(m, l), difficulty, SwarmRules.jitter(l))
     }
 
     override fun tick(s: SwarmState, t: Long): SwarmState {

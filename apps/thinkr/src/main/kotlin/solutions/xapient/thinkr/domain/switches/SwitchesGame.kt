@@ -1,5 +1,6 @@
 package solutions.xapient.thinkr.domain.switches
 
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.MiniGame
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.Round
@@ -15,7 +16,6 @@ object SwitchesRules {
     const val POINTS = 40
     const val FIRST_MS = 600.0
     const val SPAWN_STOP_MS = 2_000L
-    const val RELAXED = 1.5
     const val UP_PERCENT = 90
     const val KEEP_PERCENT = 70
     const val MIN_ARRIVALS = 6
@@ -67,13 +67,13 @@ data class SwitchesState(
     val stair: Staircase,
     // Rasterfelder je ms
     val speed: Double,
-    val relaxed: Boolean,
+    val difficulty: Difficulty,
     val seed: Long,
     val lastTarget: Int = -1,
     val run: Int = 0,
 ) : Play {
     override val level: Int get() = SwitchesRules.nextLevel(startLevel, round)
-    private val scale: Double get() = if (relaxed) SwitchesRules.RELAXED else 1.0
+    private val scale: Double get() = difficulty.pace
     val intervalMs: Double get() = stair.value * scale
 
     // Weg auf der aktuellen Kante
@@ -87,12 +87,12 @@ object SwitchesGame : MiniGame<SwitchesState, Int> {
     // Stufe aendert sich nur um 1 je Runde, darum kein Abschlag; aufgewaermt wird ueber den lockeren Takt zu Beginn
     override fun startLevel(saved: Int): Int = saved.coerceIn(1, SwitchesRules.MAX_LEVEL)
 
-    override fun start(seed: Long, level: Int, relaxed: Boolean): SwitchesState {
+    override fun start(seed: Long, level: Int, difficulty: Difficulty): SwitchesState {
         val l = level.coerceIn(1, SwitchesRules.MAX_LEVEL)
         val rnd = Random(seed)
         val plans = NetBook.plans.getValue(SwitchesRules.gates(l))
         val net = Net.parse(plans[rnd.nextInt(plans.size)], rnd.nextInt(NetBook.VARIANTS))
-        val scale = if (relaxed) SwitchesRules.RELAXED else 1.0
+        val scale = difficulty.pace
         return SwitchesState(
             round = Round(durationMs = SwitchesRules.DURATION_MS),
             startLevel = l,
@@ -107,7 +107,7 @@ object SwitchesGame : MiniGame<SwitchesState, Int> {
             lastSpawnAt = LONG_AGO,
             stair = SwitchesRules.stair(l),
             speed = SwitchesRules.speed(l) / 1000.0 / scale,
-            relaxed = relaxed,
+            difficulty = difficulty,
             seed = seed,
         )
     }
