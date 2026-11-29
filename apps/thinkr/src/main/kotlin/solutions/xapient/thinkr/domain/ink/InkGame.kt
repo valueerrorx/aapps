@@ -39,7 +39,7 @@ object InkRules {
     const val DECK = 400
 
     // Spielarten: 4 Farben (1–5), 6 Farben (6–9), dazu farbiges linkes Wort (10–16)
-    val bands = Bands(listOf(1, SIX_COLORS, TINTED_LEFT), listOf(2600.0, 2900.0, 3100.0), MAX_LEVEL, 0.9)
+    val bands = Bands(listOf(1, SIX_COLORS, TINTED_LEFT), listOf(3400.0, 3700.0, 3900.0), MAX_LEVEL, 0.9)
 
     // Farbenblind-Modus: immer nur die vier sicheren Farben
     fun colors(start: Int, safe: Boolean): List<InkColor> = if (start >= SIX_COLORS && !safe) InkColor.entries else InkColor.SAFE
