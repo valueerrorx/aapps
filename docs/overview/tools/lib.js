@@ -20,6 +20,8 @@ function gitFile(ref, file) {
   return execFileSync('git', ['-C', REPO, 'show', `${ref}:${file}`], { maxBuffer: 64 << 20 });
 }
 
-const apps = () => JSON.parse(require('fs').readFileSync(path.join(OV, 'apps.json'), 'utf8'));
+const json = f => JSON.parse(require('fs').readFileSync(path.join(OV, f), 'utf8'));
+const apps = () => json('apps.json');
+const bundle = () => json('bundle.json');
 
-module.exports = { OV, REPO, canvas, gitFile, apps };
+module.exports = { OV, REPO, canvas, gitFile, apps, bundle };

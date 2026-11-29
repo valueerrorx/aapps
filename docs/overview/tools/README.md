@@ -8,6 +8,8 @@
 | 2. Karten rendern | `node render.js [app,…]` | `cards/NN-<app>.png` (1080×1600), `captions.txt` |
 | 3. HTML bauen | `node build-html.js` | `index.html` (statisch, ohne JS) |
 
+Store-Links je App: `play` (Package, leer = noch nicht auf Google Play) und `appstore` (Apple-ID, leer = kein App Store). Die Bundle-Karte unter dem Raster kommt aus `bundle.json` (`play` leer = „bald verfügbar“), ihr Icon holt `collect.js bundle`.
+
 `index.html` und `style.css` brauchen keinen Server: Datei im Browser öffnen genügt. `index.html` nicht von Hand ändern, sondern `apps.json` bzw. `build-html.js`.
 
 ## Voraussetzungen

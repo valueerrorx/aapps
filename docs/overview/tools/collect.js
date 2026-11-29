@@ -2,7 +2,7 @@
 // Aufruf: node collect.js [app,...]
 const fs = require('fs');
 const path = require('path');
-const { OV, canvas, gitFile, apps } = require('./lib.js');
+const { OV, canvas, gitFile, apps, bundle } = require('./lib.js');
 const { createCanvas, loadImage } = canvas();
 const { renderLevel } = require('./glidr-level.js');
 
@@ -46,4 +46,10 @@ async function collect(a) {
   fs.mkdirSync(path.join(OV, 'img'), { recursive: true });
   const only = process.argv[2] && process.argv[2].split(',');
   for (const a of apps()) if (!only || only.includes(a.id)) await collect(a);
+  // Bundle-Karte: nur Icon
+  if (!only || only.includes('bundle')) {
+    const b = bundle();
+    fs.writeFileSync(path.join(OV, b.icon), fit(await loadImage(gitFile(b.source.ref, b.source.icon)), ICON, ICON).toBuffer('image/png'));
+    console.log('bundle ok');
+  }
 })();

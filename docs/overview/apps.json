@@ -14,6 +14,8 @@
     "icon": "img/sleepr-icon.png",
     "shot": "img/sleepr-shot.webp",
     "card": "cards/00-sleepr.png",
+    "play": "solutions.xapient.sleepr",
+    "appstore": "6839926171",
     "source": {
       "ref": "main",
       "icon": "apps/sleepr/screenshots/icon_store_512.png",
@@ -35,6 +37,8 @@
     "icon": "img/levlr-icon.png",
     "shot": "img/levlr-shot.webp",
     "card": "cards/01-levlr.png",
+    "play": "solutions.xapient.levlr",
+    "appstore": "6839756422",
     "source": {
       "ref": "main",
       "icon": "apps/levlr/screenshots/icon_store_512.png",
@@ -56,6 +60,8 @@
     "icon": "img/nordr-icon.png",
     "shot": "img/nordr-shot.webp",
     "card": "cards/02-nordr.png",
+    "play": "solutions.xapient.nordr",
+    "appstore": "6839926342",
     "source": {
       "ref": "main",
       "icon": "apps/nordr/screenshots/icon_store_512.png",
@@ -77,6 +83,8 @@
     "icon": "img/spinr-icon.png",
     "shot": "img/spinr-shot.webp",
     "card": "cards/03-spinr.png",
+    "play": "solutions.xapient.spinr",
+    "appstore": "6839926164",
     "source": {
       "ref": "main",
       "icon": "apps/spinr/screenshots/icon_store_512.png",
@@ -98,6 +106,8 @@
     "icon": "img/scorr-icon.png",
     "shot": "img/scorr-shot.webp",
     "card": "cards/04-scorr.png",
+    "play": "solutions.xapient.scorr",
+    "appstore": "6839926570",
     "source": {
       "ref": "main",
       "icon": "apps/scorr/screenshots/icon_store_512.png",
@@ -119,6 +129,8 @@
     "icon": "img/focusr-icon.png",
     "shot": "img/focusr-shot.webp",
     "card": "cards/05-focusr.png",
+    "play": "solutions.xapient.focusr",
+    "appstore": "6839926639",
     "source": {
       "ref": "main",
       "icon": "apps/focusr/screenshots/icon_store_512.png",
@@ -140,6 +152,8 @@
     "icon": "img/roundr-icon.png",
     "shot": "img/roundr-shot.webp",
     "card": "cards/06-roundr.png",
+    "play": "solutions.xapient.roundr",
+    "appstore": "6839926499",
     "source": {
       "ref": "main",
       "icon": "apps/roundr/screenshots/icon_store_512.png",
@@ -161,6 +175,8 @@
     "icon": "img/pulsr-icon.png",
     "shot": "img/pulsr-shot.webp",
     "card": "cards/07-pulsr.png",
+    "play": "solutions.xapient.pulsr",
+    "appstore": "6839926809",
     "source": {
       "ref": "main",
       "icon": "apps/pulsr/screenshots/icon_store_512.png",
@@ -182,6 +198,8 @@
     "icon": "img/loudr-icon.png",
     "shot": "img/loudr-shot.webp",
     "card": "cards/08-loudr.png",
+    "play": "solutions.xapient.loudr",
+    "appstore": "6839926820",
     "source": {
       "ref": "main",
       "icon": "apps/loudr/screenshots/icon_store_512.png",
@@ -203,6 +221,8 @@
     "icon": "img/tunr-icon.png",
     "shot": "img/tunr-shot.webp",
     "card": "cards/09-tunr.png",
+    "play": "solutions.xapient.tunr",
+    "appstore": "6839926684",
     "source": {
       "ref": "main",
       "icon": "apps/tunr/screenshots/icon_store_512.png",
@@ -224,6 +244,8 @@
     "icon": "img/magnr-icon.png",
     "shot": "img/magnr-shot.webp",
     "card": "cards/10-magnr.png",
+    "play": "solutions.xapient.magnr",
+    "appstore": "6839927007",
     "source": {
       "ref": "main",
       "icon": "apps/magnr/screenshots/icon_store_512.png",
@@ -245,6 +267,8 @@
     "icon": "img/dozr-icon.png",
     "shot": "img/dozr-shot.webp",
     "card": "cards/11-dozr.png",
+    "play": "solutions.xapient.dozr",
+    "appstore": "",
     "source": {
       "ref": "main",
       "icon": "apps/dozr/screenshots/icon_store_512.png",
@@ -266,6 +290,8 @@
     "icon": "img/hertzr-icon.png",
     "shot": "img/hertzr-shot.webp",
     "card": "cards/12-hertzr.png",
+    "play": "solutions.xapient.hertzr",
+    "appstore": "6839927042",
     "source": {
       "ref": "main",
       "icon": "apps/hertzr/screenshots/icon_store_512.png",
@@ -287,6 +313,8 @@
     "icon": "img/hudr-icon.png",
     "shot": "img/hudr-shot.webp",
     "card": "cards/13-hudr.png",
+    "play": "solutions.xapient.hudr",
+    "appstore": "6839926921",
     "source": {
       "ref": "main",
       "icon": "apps/hudr/screenshots/icon_store_512.png",
@@ -308,6 +336,8 @@
     "icon": "img/moovr-icon.png",
     "shot": "img/moovr-shot.webp",
     "card": "cards/14-moovr.png",
+    "play": "",
+    "appstore": "6839927509",
     "source": {
       "ref": "main",
       "icon": "apps/moovr/screenshots/icon_store_512.png",
@@ -330,6 +360,8 @@
     "icon": "img/glidr-icon.png",
     "shot": "img/glidr-shot.webp",
     "card": "cards/15-glidr.png",
+    "play": "",
+    "appstore": "6839927725",
     "source": {
       "ref": "main",
       "icon": "apps/glidr/screenshots/icon_store_512.png",
@@ -352,6 +384,8 @@
     "icon": "img/thinkr-icon.png",
     "shot": "img/thinkr-shot.webp",
     "card": "cards/16-thinkr.png",
+    "play": "",
+    "appstore": "6839927299",
     "source": {
       "ref": "main",
       "icon": "apps/thinkr/screenshots/icon_store_512.png",
@@ -373,6 +407,8 @@
     "icon": "img/dividr-icon.png",
     "shot": "img/dividr-shot.webp",
     "card": "cards/17-dividr.png",
+    "play": "solutions.xapient.dividr",
+    "appstore": "6839927295",
     "source": {
       "ref": "main",
       "icon": "apps/dividr/screenshots/icon_store_512.png",

@@ -2,7 +2,7 @@
 // Aufruf: node build-html.js
 const fs = require('fs');
 const path = require('path');
-const { OV, apps } = require('./lib.js');
+const { OV, apps, bundle } = require('./lib.js');
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -15,6 +15,14 @@ function imgSize(rel) {
   if (t === 'VP8L') { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1]; }
   if (t === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
   throw new Error(`Bildformat unbekannt: ${rel}`);
+}
+
+// Store-Links; leeres Feld = (noch) nicht im Store
+const PLAY = 'https://play.google.com/store/apps/details?id=', APPLE = 'https://apps.apple.com/app/id';
+const link = (url, label) => `<a href="${esc(url)}" rel="noopener">${label}</a>`;
+function stores(a) {
+  const l = [a.appstore && link(APPLE + a.appstore, 'App Store'), a.play && link(PLAY + a.play, 'Google Play')].filter(Boolean);
+  return l.length ? `      <p class="stores">${l.join(' ')}</p>\n` : '';
 }
 
 const cards = apps().map(a => {
@@ -32,9 +40,25 @@ const cards = apps().map(a => {
       <ul>
 ${a.text.map(t => `        <li>${esc(t)}</li>`).join('\n')}
       </ul>
-      <a class="png" href="${esc(a.card)}">Karte als Bild</a>
-    </article>`;
+${stores(a)}    </article>`;
 }).join('\n');
+
+// Bundle-Karte zentriert unter dem Raster
+const b = bundle();
+const bundleCard = `  <section class="card bundle" id="bundle" style="--a:${esc(b.accent)}">
+    <header>
+      <img class="icon" src="${esc(b.icon)}" alt="" width="96" height="96">
+      <div class="title">
+        <h2>${esc(b.id)}</h2>
+        <p class="cat">${esc(b.cat)}</p>
+      </div>
+      <span class="price">${esc(b.price)}</span>
+    </header>
+    <ul>
+${b.text.map(t => `      <li>${esc(t)}</li>`).join('\n')}
+    </ul>
+    <p class="stores">${b.play ? link(PLAY + b.play, 'Google Play') : '<span class="soon">Google Play: bald verfügbar</span>'}</p>
+  </section>`;
 
 const html = `<!doctype html>
 <html lang="de">
@@ -54,6 +78,7 @@ const html = `<!doctype html>
   <main class="grid">
 ${cards}
   </main>
+${bundleCard}
   <footer class="bottom">
     <p>Freie Software unter GPLv3.</p>
   </footer>

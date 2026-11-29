@@ -67,12 +67,26 @@ body {
   content: ""; position: absolute; left: -20px; top: 0.6em;
   width: 8px; height: 8px; border-radius: 50%; background: var(--a);
 }
-.png { align-self: flex-start; color: var(--muted); font-size: 13px; text-decoration: none; border-bottom: 1px solid currentColor; }
-.png:hover, .png:focus-visible { color: var(--a); }
+/* Store-Links unten in der Karte */
+.stores { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.stores a, .soon {
+  padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; text-decoration: none;
+  color: var(--fg); border: 1px solid color-mix(in srgb, var(--a) 55%, transparent);
+}
+.stores a:hover, .stores a:focus-visible { background: color-mix(in srgb, var(--a) 20%, transparent); }
+.soon { color: var(--muted); border-color: rgba(255, 255, 255, 0.12); }
+
+/* Bundle: eigene breite Karte, zentriert unter dem Raster */
+.bundle { max-width: 760px; margin: 8px auto 0; width: calc(100% - 40px); }
+.bundle .price { margin-left: auto; color: var(--a); font: 700 32px/1 "Space Grotesk", system-ui, sans-serif; }
 
 @media (max-width: 420px) {
   :root { --shot-h: 460px; }
   .grid { padding: 16px 12px; gap: 16px; }
   .card { padding: 22px 18px 18px; border-radius: 24px; }
   .card h2 { font-size: 36px; }
+  .bundle { width: calc(100% - 24px); }
+  .bundle header { flex-wrap: wrap; height: auto; row-gap: 14px; }
+  .bundle h2 { font-size: 30px; }
+  .bundle .price { flex-basis: 100%; margin-left: 0; font-size: 26px; }
 }
