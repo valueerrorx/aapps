@@ -84,9 +84,18 @@ class SlalomGameTest {
     @Test fun cleanDrivingSpeedsUpAndRaisesLevelAtMostThree() {
         val s = g.start(3, 4, Difficulty.NORMAL)
         val end = autopilot(s, Round.DURATION_MS)
-        // 60 s sauber: fuenfmal schneller (nach 10, 20, … 50 s)
-        assertEquals(SlalomRules.speed(4) * Math.pow(SlalomRules.SPEED_UP, 5.0), end.speed, 1e-6)
+        // 60 s sauber: siebenmal schneller (nach 8, 16, … 56 s)
+        assertEquals(SlalomRules.speed(4) * Math.pow(SlalomRules.SPEED_UP, 7.0), end.speed, 1e-6)
         assertEquals(4 + SlalomRules.MAX_UP, end.level)
+    }
+
+    @Test fun speedUpStopsAtTop() {
+        val top = SlalomRules.TOP_SPEED
+        assertEquals(top, SlalomRules.speedUp(top * 0.99), 1e-9)
+        assertEquals(top, SlalomRules.speedUp(top), 1e-9)
+        // schon schnelleres Tempo wird nicht gebremst
+        assertEquals(top * 2, SlalomRules.speedUp(top * 2), 1e-9)
+        assertEquals(SlalomRules.speed(1) * SlalomRules.SPEED_UP, SlalomRules.speedUp(SlalomRules.speed(1)), 1e-9)
     }
 
     @Test fun crashCostsLifeSpeedAndShakes() {

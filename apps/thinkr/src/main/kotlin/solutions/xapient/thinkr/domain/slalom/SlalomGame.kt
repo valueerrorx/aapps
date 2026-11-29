@@ -35,11 +35,11 @@ data class Row(val no: Int, val z: Double, val obstacles: List<Obstacle>, val sa
 object SlalomRules {
     const val MAX_LEVEL = 14
     const val LIVES = 3
-    const val BASE_SPEED = 14.0
+    const val BASE_SPEED = 20.0
     const val LEVEL_STEP = 1.06
-    const val SPEED_UP = 1.06
+    const val SPEED_UP = 1.07
     const val SPEED_DOWN = 0.9
-    const val CLEAN_MS = 10_000L
+    const val CLEAN_MS = 8_000L
     const val LANE_MS = 160L
     const val REACT_S = 0.62
     const val SHIFT_S = 0.34
@@ -63,8 +63,17 @@ object SlalomRules {
     fun speed(level: Int): Double = BASE_SPEED * LEVEL_STEP.pow(level.coerceIn(1, MAX_LEVEL) - 1)
 
     // Stufe zum Tempo: hoechste, deren Starttempo erreicht ist
+    // Hoechsttempo in der Runde: Sicht bleibt ueber gut 1 s
+    val TOP_SPEED: Double get() = speed(MAX_LEVEL) * 1.3
+
+    // saubere Strecke: schneller bis TOP_SPEED, hoeherer Start bleibt
+    fun speedUp(v: Double): Double = (v * SPEED_UP).coerceAtMost(maxOf(v, TOP_SPEED))
+
     fun levelOf(speed: Double): Int =
         (1 + (ln(speed / BASE_SPEED) / ln(LEVEL_STEP) + 1e-6).toInt()).coerceIn(1, MAX_LEVEL)
+
+    // Zufallsluft zwischen Reihen in s: mit der Stufe dichter, Mindestabstand bleibt
+    fun slack(level: Int): Double = 0.55 - 0.03 * (level.coerceIn(1, MAX_LEVEL) - 1)
 
     fun slideShare(level: Int): Double = if (level < 6) 0.0 else (0.05 * (level - 5)).coerceAtMost(0.35)
 
@@ -81,7 +90,7 @@ object Rows {
         if (safe !in 0 until lanes) safe = prevSafe - dir * shift
         safe = safe.coerceIn(0, lanes - 1)
         val moved = abs(safe - prevSafe)
-        val gap = speed * (SlalomRules.REACT_S + SlalomRules.SHIFT_S * moved + rng.nextDouble() * 0.55)
+        val gap = speed * (SlalomRules.REACT_S + SlalomRules.SHIFT_S * moved + rng.nextDouble() * SlalomRules.slack(level))
         val z = prevZ + gap
         // Zahl der gesperrten Spuren: mit der Stufe mehr, enge Tore ab Stufe 10
         val maxBlock = lanes - 1
@@ -185,7 +194,7 @@ object SlalomGame : MiniGame<SlalomState, Int> {
             // nie ueber die naechste Reihe hinaus, ohne sie zu werten
             val z = if (next == rowAt && row != null) row.z + 1e-9 else minOf(x.z + dz, (row?.z ?: Double.MAX_VALUE) - 1e-9)
             x = x.copy(round = x.round.at(next), z = z)
-            if (next == upAt && next < x.round.durationMs) x = x.copy(speed = x.speed * SlalomRules.SPEED_UP, cleanSince = upAt)
+            if (next == upAt && next < x.round.durationMs) x = x.copy(speed = SlalomRules.speedUp(x.speed), cleanSince = upAt)
             if (next == rowAt && row != null) x = pass(x, row, next)
             x = fill(x)
         }
