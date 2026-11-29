@@ -16,8 +16,8 @@ object StarsRules {
     const val REVEAL_OK_MS = 1_400L
     const val REVEAL_BAD_MS = 1_100L
 
-    // Stufe 1 = 3 Sterne, je Stufe einer mehr
-    fun stars(level: Int): Int = level + 2
+    // Stufe 1 = 3 Sterne, Stufe 14 = 12: drei mehr je vier Stufen
+    fun stars(level: Int): Int = 3 + (level - 1) * 3 / 4
 
     // Raster waechst mit der Sternzahl: 4×4 bis 7×7
     fun side(level: Int): Int = when (stars(level)) {
