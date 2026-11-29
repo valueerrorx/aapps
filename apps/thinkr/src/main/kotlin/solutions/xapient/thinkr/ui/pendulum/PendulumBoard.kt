@@ -125,9 +125,11 @@ private fun Stage(s: PendulumState, side: Dp, key: Int, count: Int, live: Boolea
     val desc = if (key >= 0) stringResource(R.string.pendulum_board, glyphName(s.card.glyph), s.card.dots, s.field + 1, rules.size) else ""
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.widthIn(max = side * 1.3f).heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
-            if (count > 0) BasicText(
-                stringResource(R.string.pendulum_prompt),
-                style = Aapps.type.title.copy(color = c.fg, textAlign = TextAlign.Center),
+            // im Spiel steht die gerade gueltige Regel als Frage oben
+            val text = if (count > 0) stringResource(R.string.pendulum_prompt) else if (key >= 0) stringResource(ruleText(rules[s.field])) else ""
+            BasicText(
+                text,
+                style = Aapps.type.title.copy(color = if (count > 0) c.fg else c.accent, textAlign = TextAlign.Center),
                 maxLines = 2,
             )
         }
@@ -165,6 +167,13 @@ private fun Stage(s: PendulumState, side: Dp, key: Int, count: Int, live: Boolea
         Spacer(Modifier.height(18.dp))
         DeadlineLine(s, live && key >= 0, side)
     }
+}
+
+private fun ruleText(rule: Rule): Int = when (rule) {
+    Rule.EVEN -> R.string.pendulum_rule_even
+    Rule.ROUND -> R.string.pendulum_rule_round
+    Rule.MANY -> R.string.pendulum_rule_many
+    Rule.POINTED -> R.string.pendulum_rule_pointed
 }
 
 // Regelzeichen: 2x2 Punkte = gerade Anzahl, Punktreihe mit Plus = mehr als zwei, Kreis = rund, Dreieck = spitz

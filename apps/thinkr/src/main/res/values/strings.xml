@@ -11,9 +11,9 @@
     <string name="note_drops">Drops: sums fall into the water. Type the answer on the keypad, the drop bursts. Drops with the same answer burst together, a golden drop clears the whole sky. Three drops in the water fill the basin and end the round, there is no clock. Solved drops make it faster, splashes slower.</string>
     <string name="note_glance">Glance: keep your eyes on the cross in the middle. For a split second a shape flashes there and a star somewhere on the rings around it. Pick the shape with the two buttons and tap where the star was, in any order. Only both right counts. Two right answers make the flash shorter, a wrong one makes it longer. Short flashes depend on the screen: if a flash was shown noticeably too long or too short, the task does not count. On tablets and in landscape the field is bigger and feels different.</string>
     <string name="note_slalom">Slalom: your glider races through a crystal canyon at night. Tap the left or right half of the screen to switch lanes and dodge pillars and rocks, some of them slide sideways. Three hits end the round early. Every ten seconds without a hit it gets faster, a hit slows it down. A close dodge earns a bonus.</string>
-    <string name="note_pendulum">Pendulum: a card lands in one of the fields, and the sign in the corner of that field is the rule. Four dots mean an even number of dots, a circle a round shape. Tap Yes if the card fits the rule, otherwise No. Higher levels give less time and switch fields more often. From level 10 there are four fields: three dots with a plus mean more than two dots, a triangle a pointed shape.</string>
-    <string name="note_ferry">Ferry: steer the ferry along the lanes from pier to pier. Every passenger waits at a pier and wants to go to the pier with the same sign. The ferry takes three or four at a time. Bring everyone across before the moves run out, the shortest route earns a bonus. Higher levels have more passengers, more piers and fewer spare moves.</string>
-    <string name="note_mosaic">Mosaic: fill the outline completely with the pieces below. Drag a piece onto the grid, it snaps into place when it fits. Drag a placed piece away or tap it to take it back. From level 6 you turn a piece by tapping it, later some pieces do not belong to the picture at all. Every finished mosaic scores, clean ones raise the level.</string>
+    <string name="note_pendulum">Pendulum: you see two fields, four from level 10. Each field has its own rule. A card with a shape and 1 to 4 dots lands in one field, and only the rule of that field counts. It is shown at the top as a question, for example “Even number of dots?”. Tap Yes if the card meets it, otherwise No. When the card jumps to another field, the rule changes: that field lights up and the new question appears at the top. Example: a star with 4 dots is Yes in the “even number” field and No in the “round shape” field. The signs in the corners: 2×2 dots = even number of dots, circle = round shape (circle, ring, wave), three dots with a plus = more than two dots, triangle = pointed shape (triangle, diamond, star). Answer before the line below the fields runs out. Higher levels give less time and switch fields more often.</string>
+    <string name="note_ferry">Ferry: tap a neighbouring pier and the ferry sails there along the lane. That is one move. Every passenger waits at a pier and wants to go to the pier with the same sign. They board on their own when there is room (three or four at a time) and get off at their pier on their own. Bring everyone across before the moves run out, the shortest route earns a bonus. Higher levels have more passengers, more piers and fewer spare moves.</string>
+    <string name="note_mosaic">Mosaic: fill the outline completely with the pieces below. Drag a piece onto the grid, it snaps into place when it fits, otherwise it jumps back and counts as a miss. Drag a placed piece away or tap it to take it back. From level 6 you turn a piece in the tray by tapping it, later some pieces do not belong to the picture at all. Every finished mosaic scores, clean ones raise the level.</string>
     <string name="note_daily">Every day thinkr picks up to three games for you. A game counts as soon as you have played a round of it today. One missed day per week does not break your streak.</string>
     <string name="note_difficulty">The difficulty in the settings applies to all games: Relaxed gives you half again as much time, Challenging a fifth less. Each difficulty keeps its own levels and best scores.</string>
     <string name="note_access">The games run against the clock and are hardly playable with a screen reader.</string>
@@ -53,6 +53,7 @@
 
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
+    <string name="how_to">How to play</string>
     <string name="quit">End round</string>
     <string name="multiplier">Multiplier %1$d</string>
     <string name="points">Points</string>
@@ -117,6 +118,10 @@
     <string name="slalom_board">Canyon with %1$d lanes, glider in lane %2$d, %3$d lives</string>
 
     <string name="pendulum_prompt">Does the card fit the sign of its field?</string>
+    <string name="pendulum_rule_even">Even number of dots?</string>
+    <string name="pendulum_rule_round">Round shape?</string>
+    <string name="pendulum_rule_many">More than two dots?</string>
+    <string name="pendulum_rule_pointed">Pointed shape?</string>
     <string name="pendulum_board">%1$s with %2$d dots in field %3$d of %4$d</string>
     <string name="ferry_prompt">Bring every passenger to the pier with their sign</string>
     <string name="ferry_board">Harbor with %1$d piers, %2$d passengers waiting, %3$d aboard, %4$d moves left</string>
