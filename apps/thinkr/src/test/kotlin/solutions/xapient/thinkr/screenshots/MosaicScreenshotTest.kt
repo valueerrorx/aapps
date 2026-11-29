@@ -64,4 +64,5 @@ class MosaicScreenshotTest {
         Games.Mosaic.Frozen(MosaicGame.start(4, 3, Difficulty.NORMAL), Phase.COUNTDOWN, count = 2)
     }
     @Test fun mosaic_paused() = shot("mosaic_paused") { Games.Mosaic.Frozen(laid(4, 3), Phase.PAUSED) }
+    @Test fun mosaic_intro_de() = shot("mosaic_intro_de", "+de") { Games.Mosaic.Frozen(MosaicGame.start(4, 3, Difficulty.NORMAL), Phase.INTRO) }
 }

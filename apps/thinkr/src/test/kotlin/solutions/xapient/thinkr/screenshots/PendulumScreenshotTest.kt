@@ -57,4 +57,11 @@ class PendulumScreenshotTest {
         Games.Pendulum.Frozen(PendulumGame.start(4, 3, Difficulty.NORMAL), Phase.COUNTDOWN, count = 2)
     }
     @Test fun pendulum_paused() = shot("pendulum_paused") { Games.Pendulum.Frozen(answered(4, 3, 6), Phase.PAUSED) }
+
+    // Anleitung vor der Runde
+    private fun intro() = PendulumGame.start(4, 3, Difficulty.NORMAL)
+    @Test fun pendulum_intro() = shot("pendulum_intro") { Games.Pendulum.Frozen(intro(), Phase.INTRO) }
+    @Test fun pendulum_intro_de() = shot("pendulum_intro_de", "+de") { Games.Pendulum.Frozen(intro(), Phase.INTRO) }
+    @Test fun pendulum_intro_de_land() = shot("pendulum_intro_de_land", "+de-land") { Games.Pendulum.Frozen(intro(), Phase.INTRO) }
+    @Test fun pendulum_intro_de_font200() = shot("pendulum_intro_de_font200", "+de", fontScale = 2f) { Games.Pendulum.Frozen(intro(), Phase.INTRO) }
 }

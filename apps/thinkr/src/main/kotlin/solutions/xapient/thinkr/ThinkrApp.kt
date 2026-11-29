@@ -38,6 +38,8 @@ import kotlin.random.Random
 
 private enum class Screen { HOME, GAMES, PLAY, RESULT, SETTINGS, ABOUT }
 
+private const val INTRO_PLAYS = 3
+
 // Laufende Runde: gilt fuer den Tag, an dem sie begann; daily = aus dem Tagestraining gestartet
 private data class Session(
     val id: GameId,
@@ -48,6 +50,7 @@ private data class Session(
     val safeColors: Boolean,
     val day: Int,
     val back: Screen,
+    val intro: Boolean,
 )
 
 @Composable
@@ -78,7 +81,9 @@ fun ThinkrApp(clock: () -> LocalDate = LocalDate::now) {
     fun start(id: GameId, fromDaily: Boolean, back: Screen) {
         val def = Games.of(id) ?: return
         val saved = journal.progress(id, difficulty).level
-        session = Session(id, fromDaily, Random.nextLong(), def.startLevel(saved), difficulty, safeColors, today, back)
+        // die ersten Runden eines Spiels beginnen mit der Anleitung
+        val intro = Difficulty.entries.sumOf { journal.progress(id, it).plays } < INTRO_PLAYS
+        session = Session(id, fromDaily, Random.nextLong(), def.startLevel(saved), difficulty, safeColors, today, back, intro)
         screen = Screen.PLAY
     }
 
@@ -153,6 +158,7 @@ fun ThinkrApp(clock: () -> LocalDate = LocalDate::now) {
                         onFinish = { finish(s, it) },
                         onQuit = { back() },
                         safeColors = s.safeColors,
+                        intro = s.intro,
                     )
                 }
             }

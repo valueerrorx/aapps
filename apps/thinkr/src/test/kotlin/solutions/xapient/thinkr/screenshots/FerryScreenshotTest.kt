@@ -62,4 +62,5 @@ class FerryScreenshotTest {
         Games.Ferry.Frozen(FerryGame.start(4, 3, Difficulty.NORMAL), Phase.COUNTDOWN, count = 2)
     }
     @Test fun ferry_paused() = shot("ferry_paused") { Games.Ferry.Frozen(sailed(4, 3), Phase.PAUSED) }
+    @Test fun ferry_intro_de() = shot("ferry_intro_de", "+de") { Games.Ferry.Frozen(FerryGame.start(4, 3, Difficulty.NORMAL), Phase.INTRO) }
 }

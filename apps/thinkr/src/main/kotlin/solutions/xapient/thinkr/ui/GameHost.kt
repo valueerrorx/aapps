@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,8 +18,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,6 +48,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import solutions.xapient.aapps.core.ui.Aapps
+import solutions.xapient.aapps.core.ui.AappsIcon
 import solutions.xapient.aapps.core.ui.AappsIconButton
 import solutions.xapient.aapps.core.ui.AappsPillButton
 import solutions.xapient.aapps.core.ui.AappsScaffold
@@ -60,7 +64,7 @@ import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.Tones
 
-enum class Phase { COUNTDOWN, PLAYING, PAUSED, OVER }
+enum class Phase { INTRO, COUNTDOWN, PLAYING, PAUSED, OVER }
 
 private const val COUNT_FROM = 3
 private const val COUNT_STEP_MS = 650L
@@ -118,6 +122,8 @@ fun <S : Play, I> GameHost(
         when (phase) {
             Phase.PAUSED -> onQuit()
             Phase.OVER -> Unit
+            // vor dem Start beendet es, mitten im Spiel zurueck zur Pause
+            Phase.INTRO -> if (gameNs > 0L) phase = Phase.PAUSED else onQuit()
             else -> pause()
         }
     }
@@ -149,7 +155,7 @@ fun <S : Play, I> GameHost(
                 delay(500)
                 finish(state)
             }
-            Phase.PAUSED -> Unit
+            Phase.PAUSED, Phase.INTRO -> Unit
         }
     }
 
@@ -173,8 +179,12 @@ fun <S : Play, I> GameHost(
             PauseOverlay(
                 score = state.round.score,
                 onResume = { haptics?.press(); phase = Phase.COUNTDOWN },
+                onHowTo = { haptics?.press(); phase = Phase.INTRO },
                 onQuit = onQuit,
             )
+        }
+        if (phase == Phase.INTRO) {
+            IntroOverlay(def, started = gameNs > 0L, onStart = { haptics?.press(); phase = Phase.COUNTDOWN })
         }
     }
 }
@@ -242,7 +252,7 @@ private fun TimeBar(fraction: Float) {
 }
 
 @Composable
-private fun PauseOverlay(score: Int, onResume: () -> Unit, onQuit: () -> Unit) {
+private fun PauseOverlay(score: Int, onResume: () -> Unit, onHowTo: () -> Unit, onQuit: () -> Unit) {
     val c = Aapps.colors
     Box(
         Modifier
@@ -264,7 +274,53 @@ private fun PauseOverlay(score: Int, onResume: () -> Unit, onQuit: () -> Unit) {
             Spacer(Modifier.height(32.dp))
             AappsPillButton(stringResource(R.string.resume), onResume, Modifier.widthIn(min = 176.dp), icon = ThinkrIcons.Play, active = true)
             Spacer(Modifier.height(8.dp))
+            AappsTextButton(stringResource(R.string.how_to), onHowTo)
+            Spacer(Modifier.height(4.dp))
             AappsTextButton(stringResource(R.string.quit), onQuit)
+        }
+    }
+}
+
+// Anleitung bleibt stehen, bis Start bzw. Weiter getippt wird
+@Composable
+private fun IntroOverlay(def: GameDef<*, *>, started: Boolean, onStart: () -> Unit) {
+    val c = Aapps.colors
+    val name = stringResource(def.name)
+    // Notiz beginnt mit "Name: ", der steht hier schon als Titel
+    val note = stringResource(def.note).removePrefix("$name: ").replaceFirstChar { it.uppercase() }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(c.bg.copy(alpha = 0.96f))
+            .clickable(interactionSource = null, indication = null) {},
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier.widthIn(max = 560.dp).fillMaxHeight().padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                AappsIcon(def.icon, null, c.accent, size = 40.dp)
+                Spacer(Modifier.height(10.dp))
+                BasicText(
+                    name,
+                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    style = Aapps.type.headline.copy(color = c.fg, textAlign = TextAlign.Center),
+                )
+                Spacer(Modifier.height(16.dp))
+                BasicText(note, style = Aapps.type.body.copy(color = c.fg))
+            }
+            Spacer(Modifier.height(20.dp))
+            AappsPillButton(
+                stringResource(if (started) R.string.go_on else R.string.start),
+                onStart,
+                Modifier.widthIn(min = 176.dp),
+                icon = ThinkrIcons.Play,
+                active = true,
+            )
         }
     }
 }
