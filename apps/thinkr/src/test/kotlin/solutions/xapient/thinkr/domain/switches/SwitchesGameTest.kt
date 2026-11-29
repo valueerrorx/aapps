@@ -57,7 +57,8 @@ class SwitchesGameTest {
             assertEquals(SwitchesRules.DURATION_MS, s.round.durationMs)
         }
         assertEquals(3, SwitchesRules.gates(1))
-        assertEquals(10, SwitchesRules.gates(8))
+        assertEquals(4, SwitchesRules.gates(3))
+        assertEquals(7, SwitchesRules.gates(8))
         assertEquals(10, SwitchesRules.gates(12))
     }
 

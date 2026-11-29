@@ -22,14 +22,14 @@ object SwitchesRules {
     const val MAX_RUN = 2
     const val SHOW_MS = 1_200.0
 
-    // Stufe 1 = 3 Tore, ab Stufe 8 alle 10; darueber nur schneller
-    fun gates(level: Int): Int = (level + 2).coerceAtMost(MAX_GATES)
+    // Stufe 1 = 3 Tore, zwei mehr je drei Stufen, Stufe 12 = 10
+    fun gates(level: Int): Int = (3 + (level - 1) * 2 / 3).coerceAtMost(MAX_GATES)
 
     // Rasterfelder je Sekunde
-    fun speed(level: Int): Double = 2.2 * 1.035.pow(level - 1)
+    fun speed(level: Int): Double = 2.2 * 1.03.pow(level - 1)
 
     // Abstand zwischen zwei Abfahrten zu Rundenbeginn in ms
-    fun interval(level: Int): Double = 3800.0 * 0.97.pow(level - 1)
+    fun interval(level: Int): Double = 3800.0 * 0.975.pow(level - 1)
 
     // dichter nach 3 richtigen Ankuenften in Folge (-8 %), lockerer nach jeder Fehlleitung (+15 %)
     fun stair(level: Int): Staircase =
