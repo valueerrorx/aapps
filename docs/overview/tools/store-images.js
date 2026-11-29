@@ -150,6 +150,10 @@ async function feature(app, loc, shots) {
   let px, py, sw, sh, src;
   if (game) {
     src = await load(path.join(OV, app.shot));
+    if (app.source.rotate === 90) { // Übersichtsbild ist hochkant gedreht, hier wieder quer
+      const q = createCanvas(src.height, src.width), qg = q.getContext('2d');
+      qg.translate(0, src.width); qg.rotate(-Math.PI / 2); qg.drawImage(src, 0, 0); src = q;
+    }
     sh = 280; sw = Math.round(sh * 1.6); px = 606; py = Math.round((FH - sh) / 2) - B;
   } else {
     const list = shots[loc];

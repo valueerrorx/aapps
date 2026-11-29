@@ -298,7 +298,7 @@
     "id": "moovr",
     "cat": "Spiel · Clumsy Cow",
     "accent": "#8FDC5C",
-    "landscape": true,
+    "landscape": false,
     "caption": "Clumsy Cow: Geschicklichkeitsspiel mit einer tollpatschigen Kuh auf Eisschollen.",
     "text": [
       "Clumsy Cow: Eine tollpatschige Kuh hüpft über treibende Eisschollen, so weit sie nur kann.",
@@ -311,7 +311,8 @@
     "source": {
       "ref": "main",
       "icon": "apps/moovr/screenshots/icon_store_512.png",
-      "shot": "apps/moovr/src/main/assets/assets/sprites/clumsy-cheatsheet.jpg"
+      "shot": "apps/moovr/screenshots/play_obstacles.png",
+      "rotate": 90
     }
   },
   {
@@ -319,7 +320,7 @@
     "id": "glidr",
     "cat": "Spiel · Cool Cows on Ice",
     "accent": "#CDE6FF",
-    "landscape": true,
+    "landscape": false,
     "caption": "Cool Cows on Ice: Physikrätsel mit 48 Leveln und schlitternden Kühen.",
     "text": [
       "Cool Cows on Ice: ein Physikrätsel, bei dem Kühe übers Eis schlittern.",
@@ -332,7 +333,8 @@
     "source": {
       "ref": "main",
       "icon": "apps/glidr/screenshots/icon_store_512.png",
-      "shot": "level:23"
+      "shot": "apps/glidr/screenshots/play_pull.png",
+      "rotate": 90
     }
   },
   {

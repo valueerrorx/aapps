@@ -16,10 +16,18 @@ function fit(src, maxW, maxH) {
   return c;
 }
 
+// Um 90° im Uhrzeigersinn drehen (Querformat-Spiele hochkant ins Raster)
+function rot90(src) {
+  const c = createCanvas(src.height, src.width), g = c.getContext('2d');
+  g.translate(src.height, 0); g.rotate(Math.PI / 2); g.drawImage(src, 0, 0);
+  return c;
+}
+
 async function collect(a) {
   const s = a.source;
   const icon = await loadImage(gitFile(s.ref, s.icon));
-  const shot = s.shot.startsWith('level:') ? (await renderLevel(s.shot.slice(6))).canvas : await loadImage(gitFile(s.ref, s.shot));
+  let shot = s.shot.startsWith('level:') ? (await renderLevel(s.shot.slice(6))).canvas : await loadImage(gitFile(s.ref, s.shot));
+  if (s.rotate === 90) shot = rot90(shot);
   fs.writeFileSync(path.join(OV, a.icon), fit(icon, ICON, ICON).toBuffer('image/png'));
   fs.writeFileSync(path.join(OV, a.shot), fit(shot, SHOT_W, SHOT_H).toBuffer('image/webp', 90));
   console.log(a.id, 'ok');

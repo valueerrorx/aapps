@@ -19,8 +19,8 @@
 - `collect.js` liest Icons und Screenshots per `git show <ref>:<pfad>` direkt aus den App-Branches (`source.ref` in `apps.json`, z. B. `feat/levlr`). Kein Auschecken und keine Worktree-Pfade nötig. Das Repo wird relativ zu diesem Ordner gefunden (`../../..`), abweichend per `AAPPS_REPO=/pfad/zum/aapps`.
 - Sind die Apps später nach `main` gemergt, in `apps.json` einfach `source.ref` auf `main` ändern.
 - sleepr liegt wie alle anderen unter `apps/sleepr`: Screenshot `idle.png` und Store-Icon aus `apps/sleepr/screenshots/` (bei sleepr sind Screenshots ohne Suffix deutsch, englische heißen `_en`).
-- moovr: Spielgrafik `clumsy-cheatsheet.jpg` aus den Assets (die App hat keine Spiel-Screenshots).
-- glidr: `source.shot = "level:23"` rendert Level 23 mit `glidr-level.js` nach.
+- moovr, glidr: Store-Screenshot aus `screenshots/` mit `source.rotate = 90`, damit das quere Spielbild hochkant ins Raster passt (`store-images.js` dreht es für die Feature-Grafik zurück).
+- Alternativ rendert `source.shot = "level:23"` ein glidr-Level mit `glidr-level.js` nach.
 
 ## glidr-Level
 - `glidr-level.js` baut ein Level im Startzustand so auf wie `game.js`: Eis-Kachel + Level-Hintergrund, Objekte aus `allsprites.png` mit Frame-Zuordnung, Zeichenreihenfolge und Physik-Versätzen des Spiels. Es fehlen Animationen, Partikel und Spiel-UI.
