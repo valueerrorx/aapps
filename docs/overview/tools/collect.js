@@ -23,11 +23,20 @@ function rot90(src) {
   return c;
 }
 
+// Mittig auf Seitenverhältnis w/h zuschneiden (wie die App-Shots 1076×2396, ~9:20)
+const APP_RATIO = 1076 / 2396;
+function crop(src, ratio) {
+  const w = Math.min(src.width, Math.round(src.height * ratio)), h = Math.min(src.height, Math.round(src.width / ratio));
+  const c = createCanvas(w, h);
+  c.getContext('2d').drawImage(src, (w - src.width) / 2, (h - src.height) / 2);
+  return c;
+}
+
 async function collect(a) {
   const s = a.source;
   const icon = await loadImage(gitFile(s.ref, s.icon));
   let shot = s.shot.startsWith('level:') ? (await renderLevel(s.shot.slice(6))).canvas : await loadImage(gitFile(s.ref, s.shot));
-  if (s.rotate === 90) shot = rot90(shot);
+  if (s.rotate === 90) shot = crop(rot90(shot), APP_RATIO);
   fs.writeFileSync(path.join(OV, a.icon), fit(icon, ICON, ICON).toBuffer('image/png'));
   fs.writeFileSync(path.join(OV, a.shot), fit(shot, SHOT_W, SHOT_H).toBuffer('image/webp', 90));
   console.log(a.id, 'ok');
