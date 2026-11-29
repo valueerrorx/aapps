@@ -14,7 +14,7 @@ Die Spiele
 Funktionen
 • Stufen passen sich deinem Spiel an, Bestwerte je Spiel
 • Tagestraining mit Serie, ein verpasster Tag wird gelegentlich still überbrückt
-• Gemächlich-Modus mit mehr Zeit und eigenen Stufen
+• Drei Schwierigkeiten (Entspannt, Normal, Fordernd) mit eigenen Stufen
 • Farbenblind-Modus für Tinte, dezente Töne optional
 • Hoch- und Querformat, Deutsch und Englisch
 

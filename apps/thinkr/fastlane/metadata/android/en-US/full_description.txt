@@ -14,7 +14,7 @@ The games
 Features
 • Levels adapt to how you play, best scores per game
 • Daily session with a streak, a missed day is now and then bridged quietly
-• Relaxed mode with more time and its own levels
+• Three difficulty settings (Relaxed, Normal, Challenging), each with its own levels
 • Colour-blind mode for Ink, subtle sounds optional
 • Portrait and landscape, English and German
 
