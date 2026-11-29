@@ -60,8 +60,8 @@ class SwitchesScreenshotTest {
         Pilot.play(SwitchesGame.start(seed, level, Difficulty.NORMAL), until, wrong = wrong)
 
     private fun levelOne() = play(3, 1, 23_350)
-    private fun eight() = play(17, 6, 31_200, wrong = setOf(6))
-    private fun ten() = play(29, 10, 27_400)
+    private fun eight() = play(17, 9, 31_200, wrong = setOf(6))
+    private fun ten() = play(29, 12, 27_400)
 
     @Composable private fun Play(s: SwitchesState) = Games.Switches.Frozen(s, Phase.PLAYING)
 
@@ -76,7 +76,7 @@ class SwitchesScreenshotTest {
     @Test fun switches_ten_land() = shot("switches_ten_land", "+land") { Play(ten()) }
     @Test fun switches_countdown() = shot("switches_countdown") { Games.Switches.Frozen(SwitchesGame.start(3, 1, Difficulty.NORMAL), Phase.COUNTDOWN, count = 3) }
     @Test fun switches_countdown_de_font200() = shot("switches_countdown_de_font200", "+de", fontScale = 2f) {
-        Games.Switches.Frozen(SwitchesGame.start(17, 6, Difficulty.NORMAL), Phase.COUNTDOWN, count = 2)
+        Games.Switches.Frozen(SwitchesGame.start(17, 9, Difficulty.NORMAL), Phase.COUNTDOWN, count = 2)
     }
     @Test fun switches_paused() = shot("switches_paused") { Games.Switches.Frozen(levelOne(), Phase.PAUSED) }
 
