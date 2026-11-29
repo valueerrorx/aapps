@@ -1,5 +1,5 @@
 // Erzeugt docs/overview/index.html aus apps.json (statisch, ohne JS)
-// Aufruf: node build-html.js
+// Aufruf: node build-html.js | node build-html.js --site <xapients.solutions-Repo> (braucht Canvas)
 const fs = require('fs');
 const path = require('path');
 const { OV, apps, bundle } = require('./lib.js');
@@ -91,5 +91,72 @@ ${bundleCard}
 </body>
 </html>
 `;
-fs.writeFileSync(path.join(OV, 'index.html'), html);
-console.log('index.html');
+const site = process.argv.indexOf('--site');
+if (site < 0) {
+  fs.writeFileSync(path.join(OV, 'index.html'), html);
+  console.log('index.html');
+} else buildSite(path.resolve(process.argv[site + 1]));
+
+// xapients.solutions: Karten in die Marker-Blöcke der index.html, Bilder nach assets/aapps/
+async function buildSite(dir) {
+  const { createCanvas, loadImage } = require('./lib.js').canvas();
+  const out = path.join(dir, 'assets/aapps');
+  fs.mkdirSync(out, { recursive: true });
+  // Icon klein als WebP, Screenshot ist schon WebP
+  async function icon(rel, name) {
+    const c = createCanvas(128, 128);
+    c.getContext('2d').drawImage(await loadImage(path.join(OV, rel)), 0, 0, 128, 128);
+    fs.writeFileSync(path.join(out, name), c.toBuffer('image/webp', 85));
+    return `./assets/aapps/${name}`;
+  }
+  const btn = (url, label) => `<a class="store-btn" href="${esc(url)}" target="_blank" rel="noopener">${label} ↗</a>`;
+  const ic = {};
+  for (const a of all) ic[a.id] = await icon(a.icon, `${a.id}-icon.webp`);
+  const cardsSite = all.map(a => {
+    const [sw, sh] = imgSize(a.shot);
+    fs.copyFileSync(path.join(OV, a.shot), path.join(out, `${a.id}-shot.webp`));
+    const st = [a.appstore && btn(APPLE + a.appstore, 'App Store'), a.play && btn(PLAY + a.play, 'Google Play')].filter(Boolean);
+    return `    <!-- ${esc(a.id)} -->
+    <div class="project-card card-app fadeup" style="--card-accent:${esc(a.accent)}1f">
+      <div class="card-screenshot">
+        <img src="./assets/aapps/${esc(a.id)}-shot.webp" alt="${esc(a.id)} Screenshot" width="${sw}" height="${sh}" loading="lazy">
+      </div>
+      <div class="card-body">
+        <div class="card-icon"><img src="${ic[a.id]}" alt="" width="34" height="34"></div>
+        <div class="card-title">${esc(a.id)}</div>
+        <div class="card-desc">${a.text.map(esc).join(' ')}</div>
+        <div class="card-tags">
+          <span class="tag">${esc(a.cat)}</span>
+          <span class="tag">Offline</span>
+          <span class="tag">Open Source</span>
+        </div>
+${st.length ? `        <div class="card-stores">${st.join(' ')}</div>\n` : ''}      </div>
+    </div>`;
+  }).join('\n\n');
+  const bundleSite = `  <div class="project-card card-app bundle-card fadeup" style="--card-accent:${esc(b.accent)}1f">
+    <div class="card-body">
+      <div class="bundle-head">
+        <img src="${await icon(b.icon, 'bundle-icon.webp')}" alt="" width="56" height="56">
+        <div>
+          <div class="card-title">${esc(b.id)}</div>
+          <div class="bundle-cat">${esc(b.cat)} · <b>${esc(b.price)}</b></div>
+        </div>
+      </div>
+      <div class="card-desc">${b.text.map(esc).join(' ')}</div>
+      <div class="card-stores">${b.play ? btn(PLAY + b.play, 'Google Play') : '<span class="store-soon">Google Play: bald verfügbar</span>'}</div>
+      <div class="bundle-incl">${all.length} Apps enthalten</div>
+      <div class="bundle-apps">
+${all.map(a => `        <img src="${ic[a.id]}" alt="${esc(a.id)}" title="${esc(a.id)}" width="44" height="44" loading="lazy">`).join('\n')}
+      </div>
+    </div>
+  </div>`;
+  const file = path.join(dir, 'index.html');
+  let s = fs.readFileSync(file, 'utf8');
+  for (const [name, body] of [['cards', cardsSite], ['bundle', bundleSite]]) {
+    const re = new RegExp(`(<!-- aapps:${name}:start[^>]*-->)[\\s\\S]*?(\\n\\s*<!-- aapps:${name}:end -->)`);
+    if (!re.test(s)) throw new Error(`Marker aapps:${name} fehlt in ${file}`);
+    s = s.replace(re, (m, a, z) => a + "\n" + body + z);
+  }
+  fs.writeFileSync(file, s);
+  console.log(`${file}, ${all.length} Karten`);
+}
