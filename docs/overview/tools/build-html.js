@@ -19,7 +19,7 @@ function imgSize(rel) {
 
 // Store-Links; leeres Feld = (noch) nicht im Store
 const PLAY = 'https://play.google.com/store/apps/details?id=', APPLE = 'https://apps.apple.com/app/id';
-const link = (url, label) => `<a href="${esc(url)}" rel="noopener">${label}</a>`;
+const link = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener">${label}</a>`;
 function stores(a) {
   const l = [a.appstore && link(APPLE + a.appstore, 'App Store'), a.play && link(PLAY + a.play, 'Google Play')].filter(Boolean);
   return l.length ? `      <p class="stores">${l.join(' ')}</p>\n` : '';
@@ -43,8 +43,10 @@ ${a.text.map(t => `        <li>${esc(t)}</li>`).join('\n')}
 ${stores(a)}    </article>`;
 }).join('\n');
 
-// Bundle-Karte zentriert unter dem Raster
+// Bundle-Karte zentriert unter dem Raster, darunter alle enthaltenen App-Icons
 const b = bundle();
+const all = apps();
+const included = all.map(a => `      <img src="${esc(a.icon)}" alt="${esc(a.id)}" title="${esc(a.id)}" width="96" height="96" loading="lazy">`).join('\n');
 const bundleCard = `  <section class="card bundle" id="bundle" style="--a:${esc(b.accent)}">
     <header>
       <img class="icon" src="${esc(b.icon)}" alt="" width="96" height="96">
@@ -58,6 +60,10 @@ const bundleCard = `  <section class="card bundle" id="bundle" style="--a:${esc(
 ${b.text.map(t => `      <li>${esc(t)}</li>`).join('\n')}
     </ul>
     <p class="stores">${b.play ? link(PLAY + b.play, 'Google Play') : '<span class="soon">Google Play: bald verfügbar</span>'}</p>
+    <p class="incl">${all.length} Apps enthalten</p>
+    <div class="apps">
+${included}
+    </div>
   </section>`;
 
 const html = `<!doctype html>
