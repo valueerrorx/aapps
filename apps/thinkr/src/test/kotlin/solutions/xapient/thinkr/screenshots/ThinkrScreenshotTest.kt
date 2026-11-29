@@ -52,7 +52,7 @@ class ThinkrScreenshotTest {
     private val today = 20261125
     private val week = listOf(true, true, false, false, false, false, false)
     private val weekDone = listOf(true, true, true, false, false, false, false)
-    private val levels = listOf(6, 3, 4, 5, 2, 7, 4, 3, 5)
+    private val levels = listOf(6, 3, 4, 5, 2, 7, 4, 3, 5, 4, 3, 2)
 
     // Lernpfad mit der echten Tagesauswahl; done = wie viele davon schon erledigt
     @Composable
@@ -81,7 +81,7 @@ class ThinkrScreenshotTest {
     private fun GamesList() = GamesScreen(
         Games.all.mapIndexed { i, def ->
             val daily = def.id in Daily.pick(today, Games.ids)
-            GameItem(def.id, stringResource(def.name), def.icon, listOf(6, 3, 4, 5, 2, 7, 4, 3, 5)[i], listOf(4280, 1840, 2310, 3650, 0, 2120, 3380, 1460, 5210)[i], daily = daily, doneToday = daily && i == 0)
+            GameItem(def.id, stringResource(def.name), def.icon, listOf(6, 3, 4, 5, 2, 7, 4, 3, 5, 4, 3, 2)[i], listOf(4280, 1840, 2310, 3650, 0, 2120, 3380, 1460, 5210, 2740, 6, 4)[i], daily = daily, doneToday = daily && i == 0)
         },
         onPlay = {}, onBack = {},
     )
@@ -144,7 +144,7 @@ class ThinkrScreenshotTest {
     @Composable
     private fun Settings() = ThinkrSettings(
         difficulty = Difficulty.NORMAL, onDifficulty = {}, safeColors = false, onSafeColors = {}, haptics = true, onHaptics = {}, sound = false, onSound = {},
-        levels = Games.all.mapIndexed { i, def -> LevelItem(def.id, stringResource(def.name), listOf(6, 3, 4, 5, 1, 7, 4, 3, 5)[i]) }, onReset = {}, onAbout = {}, onBack = {},
+        levels = Games.all.mapIndexed { i, def -> LevelItem(def.id, stringResource(def.name), listOf(6, 3, 4, 5, 1, 7, 4, 3, 5, 4, 3, 2)[i]) }, onReset = {}, onAbout = {}, onBack = {},
     )
 
     @Test fun settings() = shot("settings") { Settings() }

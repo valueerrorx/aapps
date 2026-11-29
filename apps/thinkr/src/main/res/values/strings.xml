@@ -11,6 +11,9 @@
     <string name="note_drops">Drops: sums fall into the water. Type the answer on the keypad, the drop bursts. Drops with the same answer burst together, a golden drop clears the whole sky. Three drops in the water fill the basin and end the round, there is no clock. Solved drops make it faster, splashes slower.</string>
     <string name="note_glance">Glance: keep your eyes on the cross in the middle. For a split second a shape flashes there and a star somewhere on the rings around it. Pick the shape with the two buttons and tap where the star was, in any order. Only both right counts. Two right answers make the flash shorter, a wrong one makes it longer. Short flashes depend on the screen: if a flash was shown noticeably too long or too short, the task does not count. On tablets and in landscape the field is bigger and feels different.</string>
     <string name="note_slalom">Slalom: your glider races through a crystal canyon at night. Tap the left or right half of the screen to switch lanes and dodge pillars and rocks, some of them slide sideways. Three hits end the round early. Every ten seconds without a hit it gets faster, a hit slows it down. A close dodge earns a bonus.</string>
+    <string name="note_pendulum">Pendulum: a card lands in one of the fields, and the sign in the corner of that field is the rule. Four dots mean an even number of dots, a circle a round shape. Tap Yes if the card fits the rule, otherwise No. Higher levels give less time and switch fields more often. From level 10 there are four fields: three dots with a plus mean more than two dots, a triangle a pointed shape.</string>
+    <string name="note_ferry">Ferry: steer the ferry along the lanes from pier to pier. Every passenger waits at a pier and wants to go to the pier with the same sign. The ferry takes three or four at a time. Bring everyone across before the moves run out, the shortest route earns a bonus. Higher levels have more passengers, more piers and fewer spare moves.</string>
+    <string name="note_mosaic">Mosaic: fill the outline completely with the pieces below. Drag a piece onto the grid, it snaps into place when it fits. Drag a placed piece away or tap it to take it back. From level 6 you turn a piece by tapping it, later some pieces do not belong to the picture at all. Every finished mosaic scores, clean ones raise the level.</string>
     <string name="note_daily">Every day thinkr picks up to three games for you. A game counts as soon as you have played a round of it today. One missed day per week does not break your streak.</string>
     <string name="note_difficulty">The difficulty in the settings applies to all games: Relaxed gives you half again as much time, Challenging a fifth less. Each difficulty keeps its own levels and best scores.</string>
     <string name="note_access">The games run against the clock and are hardly playable with a screen reader.</string>
@@ -25,6 +28,9 @@
     <string name="game_drops">Drops</string>
     <string name="game_glance">Glance</string>
     <string name="game_slalom" translatable="false">Slalom</string>
+    <string name="game_pendulum">Pendulum</string>
+    <string name="game_ferry">Ferry</string>
+    <string name="game_mosaic">Mosaic</string>
 
     <string name="date_pattern">EEEE, MMMM d</string>
     <string name="games">Games</string>
@@ -109,6 +115,13 @@
 
     <string name="slalom_prompt">Tap left or right to switch lanes and dodge</string>
     <string name="slalom_board">Canyon with %1$d lanes, glider in lane %2$d, %3$d lives</string>
+
+    <string name="pendulum_prompt">Does the card fit the sign of its field?</string>
+    <string name="pendulum_board">%1$s with %2$d dots in field %3$d of %4$d</string>
+    <string name="ferry_prompt">Bring every passenger to the pier with their sign</string>
+    <string name="ferry_board">Harbor with %1$d piers, %2$d passengers waiting, %3$d aboard, %4$d moves left</string>
+    <string name="mosaic_prompt">Fill the outline with the pieces</string>
+    <string name="mosaic_board">Outline with %1$d fields, %2$d filled, %3$d pieces left</string>
 
     <string name="accuracy">Hits</string>
     <string name="tally_desc">%1$d of %2$d on target</string>

@@ -10,6 +10,9 @@
     <string name="note_drops">Tropfen: Rechnungen fallen ins Wasser. Tippe das Ergebnis ins Ziffernfeld, der Tropfen platzt. Tropfen mit gleichem Ergebnis platzen gemeinsam, ein goldener Tropfen räumt den ganzen Himmel ab. Drei Tropfen im Wasser füllen das Becken und beenden die Runde, eine Uhr gibt es nicht. Gelöste Tropfen machen es schneller, Aufschläge langsamer.</string>
     <string name="note_glance">Rundblick: Schau aufs Kreuz in der Mitte. Für einen Augenblick blitzt dort eine Form auf und irgendwo auf den Ringen ein Stern. Wähle die Form mit den zwei Tasten und tippe an, wo der Stern war, in beliebiger Reihenfolge. Nur beides richtig zählt. Zwei richtige Antworten machen den Blitz kürzer, eine falsche länger. Kurze Blitze hängen am Bildschirm: Stand ein Blitz merklich zu lang oder zu kurz, zählt die Aufgabe nicht. Auf Tablets und quer ist das Feld größer und wirkt anders.</string>
     <string name="note_slalom">Slalom: Dein Gleiter rast nachts durch eine Kristallschlucht. Tippe auf die linke oder rechte Bildschirmhälfte, um die Spur zu wechseln und Säulen und Felsen auszuweichen, manche rutschen zur Seite. Drei Treffer beenden die Runde früher. Alle zehn Sekunden ohne Treffer wird es schneller, ein Treffer bremst. Knappes Ausweichen bringt einen Bonus.</string>
+    <string name="note_pendulum">Pendel: Eine Karte landet in einem der Felder, und das Zeichen in dessen Ecke ist die Regel. Vier Punkte heißen gerade Anzahl Punkte, ein Kreis runde Form. Tippe Ja, wenn die Karte zur Regel passt, sonst Nein. Höhere Stufen geben weniger Zeit und wechseln öfter das Feld. Ab Stufe 10 gibt es vier Felder: drei Punkte mit Plus heißen mehr als zwei Punkte, ein Dreieck spitze Form.</string>
+    <string name="note_ferry">Fähre: Steuere die Fähre über die Wasserwege von Anleger zu Anleger. Jeder Fahrgast wartet an einem Anleger und will zum Anleger mit seinem Zeichen. Die Fähre nimmt drei oder vier auf einmal mit. Bring alle hinüber, bevor die Züge aus sind, die kürzeste Route bringt einen Bonus. Höhere Stufen haben mehr Fahrgäste, mehr Anleger und weniger Reservezüge.</string>
+    <string name="note_mosaic">Mosaik: Fülle den Umriss lückenlos mit den Teilen darunter. Zieh ein Teil aufs Raster, es rastet ein, wenn es passt. Ein gelegtes Teil ziehst du weg oder tippst es an, dann kommt es zurück. Ab Stufe 6 drehst du ein Teil mit einem Tipp, später gehören manche Teile gar nicht ins Bild. Jedes fertige Mosaik zählt, fehlerfreie heben die Stufe.</string>
     <string name="note_daily">Jeden Tag stellt thinkr bis zu drei Spiele zusammen. Ein Spiel zählt, sobald du heute eine Runde davon gespielt hast. Ein verpasster Tag pro Woche unterbricht die Serie nicht.</string>
     <string name="note_difficulty">Die Schwierigkeit in den Einstellungen gilt für alle Spiele: Entspannt gibt dir die Hälfte mehr Zeit, Fordernd ein Fünftel weniger. Jede Schwierigkeit führt eigene Stufen und Bestwerte.</string>
     <string name="note_access">Die Spiele laufen auf Zeit und sind mit einem Screenreader kaum spielbar.</string>
@@ -22,6 +25,9 @@
     <string name="game_bounce">Bande</string>
     <string name="game_drops">Tropfen</string>
     <string name="game_glance">Rundblick</string>
+    <string name="game_pendulum">Pendel</string>
+    <string name="game_ferry">Fähre</string>
+    <string name="game_mosaic">Mosaik</string>
 
     <string name="date_pattern">EEEE, d. MMMM</string>
     <string name="games">Spiele</string>
@@ -106,6 +112,13 @@
 
     <string name="slalom_prompt">Tipp links oder rechts, um die Spur zu wechseln und auszuweichen</string>
     <string name="slalom_board">Schlucht mit %1$d Spuren, Gleiter auf Spur %2$d, %3$d Leben</string>
+
+    <string name="pendulum_prompt">Passt die Karte zum Zeichen ihres Felds?</string>
+    <string name="pendulum_board">%1$s mit %2$d Punkten in Feld %3$d von %4$d</string>
+    <string name="ferry_prompt">Bring jeden Fahrgast zum Anleger mit seinem Zeichen</string>
+    <string name="ferry_board">Hafen mit %1$d Anlegern, %2$d Fahrgäste warten, %3$d an Bord, noch %4$d Züge</string>
+    <string name="mosaic_prompt">Füll den Umriss mit den Teilen</string>
+    <string name="mosaic_board">Umriss mit %1$d Feldern, %2$d gefüllt, %3$d Teile übrig</string>
 
     <string name="accuracy">Treffer</string>
     <string name="tally_desc">%1$d von %2$d im Ziel</string>

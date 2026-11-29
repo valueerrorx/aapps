@@ -10,7 +10,7 @@ enum class GameId(val key: String) {
     BOUNCE("bounce"),
     DROPS("drops"),
     GLANCE("glance"),
-    SLALOM("slalom");
+    SLALOM("slalom"), PENDULUM("pendulum"), FERRY("ferry"), MOSAIC("mosaic");
 
     companion object {
         fun of(key: String): GameId? = entries.firstOrNull { it.key == key }

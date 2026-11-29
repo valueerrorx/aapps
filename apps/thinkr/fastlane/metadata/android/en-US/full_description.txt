@@ -1,4 +1,4 @@
-thinkr brings nine short brain games for a quick break, each round takes about a minute. Every day thinkr picks three of them as your daily session, and you can play all the others freely from the path.
+thinkr brings twelve short brain games for a quick break, each round takes about a minute. Every day thinkr picks three of them as your daily session, and you can play all the others freely from the path.
 
 The games
 • Echo: Is the shape the same as the previous one? Later you compare with the one two back.
@@ -10,6 +10,9 @@ The games
 • Drops: Solve the sums before they fall into the water.
 • Glance: A shape in the centre and a star at the edge, caught in a blink.
 • Slalom: Steer your glider past pillars and rocks in the crystal canyon.
+• Pendulum: Does the card fit the rule of its field? Yes or no, and the field keeps changing.
+• Ferry: Carry the passengers along the lanes to the pier with their sign.
+• Mosaic: Fill the outline completely with the right pieces.
 
 Features
 • Levels adapt to how you play, best scores per game

@@ -1,9 +1,9 @@
-# thinkr – SPEC (Phase 1: Gerüst + Echo, Phase 2: Weichen, Phase 3: Sternbild, Tinte, Schwarm = Release 1, Phase 4: Bande, Tropfen, Rundblick, Slalom)
+# thinkr – SPEC (Phase 1: Gerüst + Echo, Phase 2: Weichen, Phase 3: Sternbild, Tinte, Schwarm = Release 1, Phase 4: Bande, Tropfen, Rundblick, Slalom, Phase 5: Pendel, Fähre, Mosaik)
 
 ## Aufgabe
 Kurze Denkspiele für zwischendurch, je etwa eine Minute. Offline, ohne Werbung, ohne Abo, ohne Konto. Jeden Tag stellt thinkr bis zu drei Spiele als Tagestraining zusammen. Unterhaltung, keine Gesundheitsversprechen.
 
-Erster Release: 5 Spiele (Echo, Weichen, Sternbild, Tinte, Schwarm), die übrigen 4 (Bande, Tropfen, Rundblick, Slalom) danach (Phase 4). Phase 1 enthält das Gerüst und Echo, Phase 2 Weichen.
+Erster Release: 5 Spiele (Echo, Weichen, Sternbild, Tinte, Schwarm), die übrigen 4 (Bande, Tropfen, Rundblick, Slalom) danach (Phase 4), dann Pendel, Fähre, Mosaik (Phase 5). Phase 1 enthält das Gerüst und Echo, Phase 2 Weichen.
 
 ## Rechtliche Linie
 - Nur die Spiel-Prinzipien sind übernommen (klassische Psychologie-Aufgaben wie n-back). Eigene Namen, Figuren, Optik, Texte und Töne.
@@ -111,6 +111,21 @@ Erster Release: 5 Spiele (Echo, Weichen, Sternbild, Tinte, Schwarm), die übrige
 - Tempo 14 Einheiten/s × 1,06 je Stufe; je 10 s ohne Treffer ×1,06. Spuren 3 (1–4), 4 (5–9), 5 (10–14). Reihen: Abstand ≥ Tempo × (0,62 s + 0,34 s je Spur Versatz) zur garantiert freien Spur; mehr gesperrte Spuren mit der Stufe, enge Tore ab 10. Stufe nach der Runde = Tempo-Band, je Runde höchstens +3 bzw. −2. Gemächlich: Tempo ⅔, gleich bewertet.
 - Punkte: je sauber passierter Reihe 10 × Tempo-Faktor × Multiplikator; knapp ausgewichen (gesperrte Nachbarspur, Wechsel in den letzten 0,7 s) +15 und `tick()`. Ereignisse (Durchfahrten, Tempostufen, neue Reihen) laufen streng nach Zeit.
 
+## Pendel
+- Karten (1–4 Punkte, Zeichen rund oder spitz) landen in einem von zwei Feldern (oben/unten), ab Stufe 10 in einem von vier. Das Zeichen in der Feldecke ist die Regel: gerade Punktzahl, runde Form, ab 10 dazu mehr als zwei Punkte und spitze Form. Antwort Ja/Nein, 60 s.
+- Frist über Bänder wie Echo (2,6 s bei zwei, 3,0 s bei vier Feldern, ×0,9 je Stufe, max. 20), Treppe; Feldwechsel-Chance 20 % (Stufe 1) bis 60 % (Stufe 20). Frist × Difficulty.pace.
+- Punkte: 50 × Multiplikator, +15 bei Antwort in der ersten Hälfte der Frist.
+
+## Fähre
+- Hafen auf einem Raster, Anleger als Knoten, Wasserwege nur zwischen Nachbarzellen (keine Kreuzungen, 30 % Zusatzwege). Fahrgäste warten an einem Anleger und wollen zum Anleger mit gleichem Zeichen (Form + Farbe). Tipp auf einen Nachbaranleger fährt hin, an Bord geht automatisch, wer passt; Aussteigen am Ziel. 90 s, beliebig viele Häfen je Runde.
+- Stufe 1: 2 Fahrgäste, 6 Anleger, Kapazität 4, 3 Reservezüge; Stufe 20: 7 Fahrgäste, 21 Anleger, Kapazität 3 (ab 11), 0 Reserve. Zuglimit = optimale Route (BFS über Ort, Bord und Wartende) + Reserve; pace als Reserve (Entspannt +2, Fordernd −1).
+- Punkte: 20 je Fahrgast × Multiplikator, +10 je Fahrgast für die optimale Route. Stufe: optimal +1, gelöst gleich, Züge aus −1.
+
+## Mosaik
+- Silhouette auf einem Raster füllen; der Generator legt 3–7 Polyominos zusammen und zerschneidet daraus die Form, die Lösung ist also immer da. Teile aus der Ablage aufs Raster ziehen, sie rasten ein, wenn sie frei und innerhalb liegen; Tipp oder Wegziehen nimmt ein gelegtes Teil zurück. 60 s, Treffer = fertiges Mosaik.
+- Stufe 1: 3 Teile zu 3 Feldern, ohne Drehen; Teile wachsen auf 5 Felder, 7 Teile bei 20. Ab 6 Drehen per Tipp, ab 12 ein, ab 17 zwei Täusch-Teile. Rasterseite ⌈√(Felder × 1,5)⌉. pace verschiebt die Bauart (Entspannt 2 Stufen leichter, Fordernd 1 schwerer).
+- Punkte: 15 je Mosaik × Multiplikator. Stufe: ohne Fehlgriff +1, bis zwei gleich, sonst −1.
+
 ## Screens
 1. **Heute**: Datum, oben Spiele und Zahnrad. Darunter Serie und Woche Mo–So, dann alle Spiele als Lernpfad; Tagesspiele leuchten mit „Heute“, erledigt = Akzent mit Haken. Beim Öffnen scrollt der Pfad zur nächsten offenen Tageseinheit. Pille „Start" / „Weiter" / „Fertig für heute".
 2. **Spiele**: alle Spiele mit Stufe und Bestwert, Tipp startet.
@@ -119,7 +134,7 @@ Erster Release: 5 Spiele (Echo, Weichen, Sternbild, Tinte, Schwarm), die übrige
 5. **Einstellungen**: Gemächlich, Farbenblind-Modus, Haptik, Töne, Stufe zurücksetzen je Spiel (zweimal tippen), Info.
 6. **Info**: wie alle aapps, plus Spielregeln, Tagestraining, Hinweis zu TalkBack, Gesundheits-Satz.
 
-Verlauf-Screen kommt in einer späteren Phase. Tagestraining und Listen enthalten alle neun Spiele (Wochenrotation: jedes ≥ 2× je Woche, keines an zwei Tagen in Folge).
+Verlauf-Screen kommt in einer späteren Phase. Tagestraining und Listen enthalten alle zwölf Spiele (Wochenrotation: 21 Plätze reihum, jedes ≥ 1× je Woche, keines an zwei Tagen in Folge).
 
 ## Akzent und Icon
 - Akzent Orchidee `#F27BE8`.
@@ -165,8 +180,11 @@ Tropfen: `drops_play`, `drops_busy` (Stufe 12, zwei Aufschläge), `drops_countdo
 Rundblick: `glance_fix`, `glance_flash`, `glance_flash_decoys`, `glance_mask`, `glance_answer`, `glance_solved`, `glance_missed`, `glance_countdown`, `glance_paused`; Varianten `glance_flash_land`, `glance_answer_de`, `_360dp`, `_font200`, `glance_countdown_de_font200`.
 
 Slalom: `slalom_play` (Neigung im Wechsel), `slalom_fast` (Stufe 12, 5 Spuren), `slalom_crash`, `slalom_countdown`, `slalom_paused`; Varianten `slalom_play_de`, `_land`, `_360dp`, `slalom_countdown_de_font200`.
+Pendel: `pendulum_play` (zwei Felder), `pendulum_hard` (Stufe 14, vier Felder), `pendulum_tablet`, `pendulum_countdown`, `pendulum_paused`; Varianten `_de`, `_land`, `_font200`, `_360dp`, `pendulum_countdown_de_font200`.
+Fähre: `ferry_play` (halbe optimale Route, Fahrgäste an Bord), `ferry_hard` (Stufe 18), `ferry_tablet`, `ferry_countdown`, `ferry_paused`; Varianten `_de`, `_land`, `_font200`, `_360dp`, `ferry_countdown_de_font200`.
+Mosaik: `mosaic_play` (ein Teil fehlt), `mosaic_hard` (Stufe 18, Drehen, Täusch-Teile), `mosaic_tablet`, `mosaic_countdown`, `mosaic_paused`; Varianten `_de`, `_land`, `_font200`, `_360dp`, `mosaic_countdown_de_font200`.
 
 ## Abnahme
-- Domain ohne Android-Imports; Unit-Tests für Kette, Treppe, Frist-Bänder, Runde, Echo (Kartenfolge, Frist, Ablauf, Wechsel-Sperre, Punkte, Stufen), Sternbild (Muster, Linien-Baum, Phasen, Treppe, Punkte), Tinte (Kartenfolge, Anteile, Farbenblind-Palette, Frist), Schwarm (Formationen, Verteilung, Hohl-Regel, Frist), Bande (Strahlverfolgung, Umkehrbarkeit, Mindesttreffer, Treppe, Wertung erst nach dem Lauf), Tropfen (Rechnungen ganzzahlig, Eindeutigkeit, Ketten, Leuchttropfen, Becken, Bildraten-Unabhängigkeit), Rundblick (Frames bei 60/120 Hz, ungültige Blitze, Phasen, Treppe, Ringe/Köder), Slalom (freie Spur erreichbar, perfekter Fahrer ohne Treffer, Tempo-Treppe, Leben, Bildraten-Unabhängigkeit), Tagestraining, Serie, Fortschritt und Codec (inkl. kaputter Daten). Farbwörter DE/EN per Robolectric.
+- Domain ohne Android-Imports; Unit-Tests für Kette, Treppe, Frist-Bänder, Runde, Echo (Kartenfolge, Frist, Ablauf, Wechsel-Sperre, Punkte, Stufen), Sternbild (Muster, Linien-Baum, Phasen, Treppe, Punkte), Tinte (Kartenfolge, Anteile, Farbenblind-Palette, Frist), Schwarm (Formationen, Verteilung, Hohl-Regel, Frist), Bande (Strahlverfolgung, Umkehrbarkeit, Mindesttreffer, Treppe, Wertung erst nach dem Lauf), Tropfen (Rechnungen ganzzahlig, Eindeutigkeit, Ketten, Leuchttropfen, Becken, Bildraten-Unabhängigkeit), Rundblick (Frames bei 60/120 Hz, ungültige Blitze, Phasen, Treppe, Ringe/Köder), Slalom (freie Spur erreichbar, perfekter Fahrer ohne Treffer, Tempo-Treppe, Leben, Bildraten-Unabhängigkeit), Pendel (Regeln, Felder, Frist, Wechsel), Fähre (Lösbarkeit per BFS, Zuglimit, Stufenkurve), Mosaik (Zerschnitt lückenlos, Lösbarkeit, Täusch-Teile, Stufenkurve), Tagestraining, Serie, Fortschritt und Codec (inkl. kaputter Daten). Farbwörter DE/EN per Robolectric.
 - Pause bei `ON_STOP` (Robolectric-Test).
 - `:apps:thinkr:check`, `assembleDebug`, `verifyRoborazziDebug` grün. Manifest nur mit VIBRATE.

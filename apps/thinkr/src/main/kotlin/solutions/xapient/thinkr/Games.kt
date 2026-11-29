@@ -13,9 +13,16 @@ import solutions.xapient.thinkr.domain.bounce.BounceState
 import solutions.xapient.thinkr.domain.bounce.Port
 import solutions.xapient.thinkr.domain.drops.DropsGame
 import solutions.xapient.thinkr.domain.drops.DropsState
+import solutions.xapient.thinkr.domain.ferry.FerryGame
+import solutions.xapient.thinkr.domain.ferry.FerryState
 import solutions.xapient.thinkr.domain.glance.GlanceGame
 import solutions.xapient.thinkr.domain.glance.GlanceInput
 import solutions.xapient.thinkr.domain.glance.GlanceState
+import solutions.xapient.thinkr.domain.mosaic.MosaicGame
+import solutions.xapient.thinkr.domain.mosaic.MosaicInput
+import solutions.xapient.thinkr.domain.mosaic.MosaicState
+import solutions.xapient.thinkr.domain.pendulum.PendulumGame
+import solutions.xapient.thinkr.domain.pendulum.PendulumState
 import solutions.xapient.thinkr.domain.slalom.SlalomGame
 import solutions.xapient.thinkr.domain.slalom.SlalomState
 import solutions.xapient.thinkr.domain.echo.EchoGame
@@ -34,7 +41,10 @@ import solutions.xapient.thinkr.ui.Phase
 import solutions.xapient.thinkr.ui.ThinkrIcons
 import solutions.xapient.thinkr.ui.bounce.BounceBoard
 import solutions.xapient.thinkr.ui.drops.DropsBoard
+import solutions.xapient.thinkr.ui.ferry.FerryBoard
 import solutions.xapient.thinkr.ui.glance.GlanceBoard
+import solutions.xapient.thinkr.ui.mosaic.MosaicBoard
+import solutions.xapient.thinkr.ui.pendulum.PendulumBoard
 import solutions.xapient.thinkr.ui.slalom.SlalomBoard
 import solutions.xapient.thinkr.ui.echo.EchoBoard
 import solutions.xapient.thinkr.ui.ink.InkBoard
@@ -126,8 +136,22 @@ object Games {
         SlalomBoard(s, live, count, input)
     }
 
+    val Pendulum = GameDef<PendulumState, Boolean>(GameId.PENDULUM, R.string.game_pendulum, ThinkrIcons.Pendulum, PendulumGame) { s, live, count, input ->
+        PendulumBoard(s, live, count, input)
+    }
+
+    // 90-s-Runde, ein Treffer = ein geloestes Hafenraetsel
+    val Ferry = GameDef<FerryState, Int>(GameId.FERRY, R.string.game_ferry, ThinkrIcons.Ferry, FerryGame, tally = true) { s, live, count, input ->
+        FerryBoard(s, live, count, input)
+    }
+
+    // 60-s-Runde, ein Treffer = ein fertiges Mosaik
+    val Mosaic = GameDef<MosaicState, MosaicInput>(GameId.MOSAIC, R.string.game_mosaic, ThinkrIcons.Mosaic, MosaicGame, tally = true) { s, live, count, input ->
+        MosaicBoard(s, live, count, input)
+    }
+
     // Reihenfolge = Anzeige; neue Spiele hier eintragen
-    val all: List<GameDef<*, *>> = listOf(Echo, Switches, Stars, Ink, Swarm, Bounce, Drops, Glance, Slalom)
+    val all: List<GameDef<*, *>> = listOf(Echo, Switches, Stars, Ink, Swarm, Bounce, Drops, Glance, Slalom, Pendulum, Ferry, Mosaic)
 
     val ids: List<GameId> get() = all.map { it.id }
 
