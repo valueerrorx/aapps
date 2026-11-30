@@ -12,6 +12,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import solutions.xapient.aapps.core.ui.AappsTheme
 import solutions.xapient.thinkr.Games
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.glance.GlanceGame
 import solutions.xapient.thinkr.domain.glance.GlanceInput
 import solutions.xapient.thinkr.domain.glance.GlancePhase
@@ -51,7 +52,7 @@ class GlanceScreenshotTest {
 
     // ein paar Aufgaben richtig loesen
     private fun warm(seed: Long, level: Int, solved: Int): GlanceState {
-        var s = GlanceGame.start(seed, level, false)
+        var s = GlanceGame.start(seed, level, Difficulty.NORMAL)
         repeat(solved) {
             val x = until(s) { it.phase() == GlancePhase.ANSWER }
             val a = GlanceGame.input(x, GlanceInput.Center(x.trial.mark), x.round.now + 500)
@@ -90,9 +91,9 @@ class GlanceScreenshotTest {
     @Test fun glance_answer_font200() = shot("glance_answer_font200", fontScale = 2f) { Play(asking()) }
     @Test fun glance_solved() = shot("glance_solved") { Play(solved()) }
     @Test fun glance_missed() = shot("glance_missed") { Play(missed()) }
-    @Test fun glance_countdown() = shot("glance_countdown") { Games.Glance.Frozen(GlanceGame.start(5, 9, false), Phase.COUNTDOWN, count = 3) }
+    @Test fun glance_countdown() = shot("glance_countdown") { Games.Glance.Frozen(GlanceGame.start(5, 9, Difficulty.NORMAL), Phase.COUNTDOWN, count = 3) }
     @Test fun glance_countdown_de_font200() = shot("glance_countdown_de_font200", "+de", fontScale = 2f) {
-        Games.Glance.Frozen(GlanceGame.start(5, 9, false), Phase.COUNTDOWN, count = 2)
+        Games.Glance.Frozen(GlanceGame.start(5, 9, Difficulty.NORMAL), Phase.COUNTDOWN, count = 2)
     }
     @Test fun glance_paused() = shot("glance_paused") { Games.Glance.Frozen(asking(), Phase.PAUSED) }
 }

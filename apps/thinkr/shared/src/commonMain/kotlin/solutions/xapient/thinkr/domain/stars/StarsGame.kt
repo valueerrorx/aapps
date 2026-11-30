@@ -1,5 +1,6 @@
 package solutions.xapient.thinkr.domain.stars
 
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.MiniGame
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.Round
@@ -14,10 +15,9 @@ object StarsRules {
     const val LEAD_MS = 500L
     const val REVEAL_OK_MS = 1_400L
     const val REVEAL_BAD_MS = 1_100L
-    const val RELAXED = 1.5
 
-    // Stufe 1 = 3 Sterne, je Stufe einer mehr
-    fun stars(level: Int): Int = level + 2
+    // Stufe 1 = 3 Sterne, Stufe 14 = 12: drei mehr je vier Stufen
+    fun stars(level: Int): Int = 3 + (level - 1) * 3 / 4
 
     // Raster waechst mit der Sternzahl: 4×4 bis 7×7
     fun side(level: Int): Int = when (stars(level)) {
@@ -63,7 +63,7 @@ data class StarsState(
     override val round: Round,
     override val startLevel: Int,
     val seed: Long,
-    val relaxed: Boolean,
+    val difficulty: Difficulty,
     // Stufe nach den abgeschlossenen Durchgaengen
     val stage: Int,
     val pass: Pass,
@@ -71,7 +71,7 @@ data class StarsState(
 ) : Play {
     override val level: Int get() = stage
     override val cheers: Int get() = perfects
-    private val scale: Double get() = if (relaxed) StarsRules.RELAXED else 1.0
+    private val scale: Double get() = difficulty.pace
     val showAt: Long get() = pass.startAt + StarsRules.LEAD_MS
     val recallAt: Long get() = showAt + (StarsRules.showMs(pass.level) * scale).toLong()
     val nextAt: Long get() = pass.endAt + if (pass.perfect) StarsRules.REVEAL_OK_MS else StarsRules.REVEAL_BAD_MS
@@ -88,9 +88,9 @@ data class StarsState(
 object StarsGame : MiniGame<StarsState, Int> {
     override fun startLevel(saved: Int): Int = (saved.coerceIn(1, StarsRules.MAX_LEVEL) - 2).coerceAtLeast(1)
 
-    override fun start(seed: Long, level: Int, relaxed: Boolean): StarsState {
+    override fun start(seed: Long, level: Int, difficulty: Difficulty): StarsState {
         val l = level.coerceIn(1, StarsRules.MAX_LEVEL)
-        return StarsState(Round(), l, seed, relaxed, l, newPass(seed, 0, l, 0))
+        return StarsState(Round(), l, seed, difficulty, l, newPass(seed, 0, l, 0))
     }
 
     fun newPass(seed: Long, no: Int, level: Int, at: Long): Pass {

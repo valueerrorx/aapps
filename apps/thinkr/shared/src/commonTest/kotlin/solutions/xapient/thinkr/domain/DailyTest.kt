@@ -30,7 +30,7 @@ class DailyTest {
         }
     }
 
-    @Test fun nineGamesNeverTwoDaysInARow() {
+    @Test fun allGamesNeverTwoDaysInARow() {
         val ds = days(20260105, 3 * 365)
         ds.zipWithNext().forEach { (a, b) ->
             val overlap = Daily.pick(a, all).toSet() intersect Daily.pick(b, all).toSet()
@@ -38,11 +38,14 @@ class DailyTest {
         }
     }
 
-    @Test fun nineGamesEachTwicePerWeek() {
+    @Test fun allGamesEachWeekly() {
+        // 21 Plaetze je Woche reihum: jedes Spiel mindestens 21 / n mal
+        val min = 7 * Daily.SIZE / all.size
+        assertTrue(min >= 1)
         var monday = 20260105
         repeat(150) {
             val counts = days(monday, 7).flatMap { Daily.pick(it, all) }.groupingBy { it }.eachCount()
-            all.forEach { g -> assertTrue((counts[g] ?: 0) >= 2, "$monday $g ${counts[g]}") }
+            all.forEach { g -> assertTrue((counts[g] ?: 0) >= min, "$monday $g ${counts[g]}") }
             monday = Days.add(monday, 7)
         }
     }

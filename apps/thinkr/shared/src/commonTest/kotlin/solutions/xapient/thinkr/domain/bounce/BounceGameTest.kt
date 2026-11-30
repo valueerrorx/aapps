@@ -5,6 +5,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlin.test.Test
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.Round
 import kotlin.random.Random
 
@@ -90,12 +91,12 @@ class BounceGameTest {
     }
 
     @Test fun deterministicPerSeed() {
-        assertEquals(g.start(9, 5, false), g.start(9, 5, false))
-        assertNotEquals(g.start(9, 5, false).shot, g.start(10, 5, false).shot)
+        assertEquals(g.start(9, 5, Difficulty.NORMAL), g.start(9, 5, Difficulty.NORMAL))
+        assertNotEquals(g.start(9, 5, Difficulty.NORMAL).shot, g.start(10, 5, Difficulty.NORMAL).shot)
     }
 
     @Test fun phasesFollowTime() {
-        val s = g.start(4, 3, false)
+        val s = g.start(4, 3, Difficulty.NORMAL)
         assertEquals(BouncePhase.LEAD, s.phase(0))
         assertEquals(BouncePhase.SHOW, s.phase(BounceRules.LEAD_MS))
         assertEquals(BouncePhase.ANSWER, s.phase(s.hideAt))
@@ -103,15 +104,15 @@ class BounceGameTest {
         assertEquals(BouncePhase.ANSWER, g.tick(s, 40_000).phase())
     }
 
-    @Test fun relaxedShowsLonger() {
-        val a = g.start(4, 3, false)
-        val b = g.start(4, 3, true)
+    @Test fun easyShowsLonger() {
+        val a = g.start(4, 3, Difficulty.NORMAL)
+        val b = g.start(4, 3, Difficulty.EASY)
         assertEquals(BounceRules.LEAD_MS + (BounceRules.showMs(3) * 1.5).toLong(), b.hideAt)
         assertTrue(b.hideAt > a.hideAt)
     }
 
     @Test fun tapsOnlyCountWhileAsking() {
-        val s = g.start(4, 3, false)
+        val s = g.start(4, 3, Difficulty.NORMAL)
         val exit = s.shot.trace.exit
         // waehrend des Zeigens zaehlt nichts
         assertFalse(g.input(s, exit, BounceRules.LEAD_MS + 10).shot.answered)
@@ -127,7 +128,7 @@ class BounceGameTest {
     }
 
     @Test fun scoredOnlyWhenLightIsOut() {
-        val x = toAnswer(g.start(4, 3, false))
+        val x = toAnswer(g.start(4, 3, Difficulty.NORMAL))
         val a = g.input(x, x.shot.trace.exit, x.round.now)
         assertEquals(0, a.round.score)
         assertEquals(BouncePhase.RUN, a.phase())
@@ -140,7 +141,7 @@ class BounceGameTest {
     }
 
     @Test fun bouncesCountAsSteps() {
-        val x = toAnswer(g.start(21, 8, false))
+        val x = toAnswer(g.start(21, 8, Difficulty.NORMAL))
         val a = g.input(x, x.shot.trace.exit, x.round.now)
         val hits = a.shot.trace.hits.size
         assertTrue(hits >= BounceRules.minHits(8))
@@ -153,7 +154,7 @@ class BounceGameTest {
     }
 
     @Test fun staircaseUpSameDown() {
-        var s = g.start(7, 5, false)
+        var s = g.start(7, 5, Difficulty.NORMAL)
         s = answer(s, true)
         assertEquals(6, s.stage)
         assertEquals(6, s.shot.level)
@@ -178,7 +179,7 @@ class BounceGameTest {
     }
 
     @Test fun roundEndsAfterSixtySeconds() {
-        var s = g.start(5, 2, false)
+        var s = g.start(5, 2, Difficulty.NORMAL)
         while (!s.round.isOver && s.hideAt < Round.DURATION_MS - 400) s = answer(s, true)
         val end = g.tick(s, Round.DURATION_MS + 5_000)
         assertTrue(end.round.isOver)
@@ -190,7 +191,7 @@ class BounceGameTest {
     }
 
     @Test fun answerStillRunningAtTheEndIsScored() {
-        val x = toAnswer(g.start(5, 6, false))
+        val x = toAnswer(g.start(5, 6, Difficulty.NORMAL))
         val a = g.input(x, x.shot.trace.exit, x.round.now)
         // Runde endet, bevor das Licht draussen ist
         val short = a.copy(round = a.round.copy(durationMs = a.round.now + 10))

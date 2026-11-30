@@ -12,6 +12,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import solutions.xapient.aapps.core.ui.AappsTheme
 import solutions.xapient.thinkr.Games
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.swarm.Flock
 import solutions.xapient.thinkr.domain.swarm.SwarmGame
 import solutions.xapient.thinkr.domain.swarm.SwarmState
@@ -38,7 +39,7 @@ class SwarmScreenshotTest {
 
     // richtig antworten, bis ein passender Schwarm dran ist (mindestens min Antworten), dann after ms festhalten
     private fun play(seed: Long, level: Int, min: Int, after: Long = 900, want: (Flock) -> Boolean): SwarmState {
-        var s = SwarmGame.start(seed, level, false)
+        var s = SwarmGame.start(seed, level, Difficulty.NORMAL)
         var n = 0
         while (n < min || !want(s.flock)) {
             s = SwarmGame.input(s, s.flock.answer, s.shownAt + 650)
@@ -65,9 +66,9 @@ class SwarmScreenshotTest {
     @Test fun swarm_hollow() = shot("swarm_hollow") { Play(hollow()) }
     @Test fun swarm_hollow_land() = shot("swarm_hollow_land", "+land") { Play(hollow()) }
     @Test fun swarm_leaving() = shot("swarm_leaving") { Play(leaving()) }
-    @Test fun swarm_countdown() = shot("swarm_countdown") { Games.Swarm.Frozen(SwarmGame.start(6, 5, false), Phase.COUNTDOWN, count = 3) }
+    @Test fun swarm_countdown() = shot("swarm_countdown") { Games.Swarm.Frozen(SwarmGame.start(6, 5, Difficulty.NORMAL), Phase.COUNTDOWN, count = 3) }
     @Test fun swarm_countdown_hollow_de_font200() = shot("swarm_countdown_hollow_de_font200", "+de", fontScale = 2f) {
-        Games.Swarm.Frozen(SwarmGame.start(12, 12, false), Phase.COUNTDOWN, count = 2)
+        Games.Swarm.Frozen(SwarmGame.start(12, 12, Difficulty.NORMAL), Phase.COUNTDOWN, count = 2)
     }
     @Test fun swarm_paused() = shot("swarm_paused") { Games.Swarm.Frozen(mixed(), Phase.PAUSED) }
 }

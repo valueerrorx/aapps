@@ -1,6 +1,7 @@
 package solutions.xapient.thinkr.domain.glance
 
 import solutions.xapient.thinkr.domain.Bands
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.MiniGame
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.Round
@@ -48,9 +49,8 @@ object GlanceRules {
     const val HZ = 60.0
     const val FRAME_MS = 1000.0 / HZ
 
-    // Gemaechlich: mindestens 150 ms
-    const val RELAXED = 1.5
-    const val RELAXED_MIN_FRAMES = 9
+    // Entspannt: mindestens 150 ms
+    const val EASY_MIN_FRAMES = 9
 
     // Anzeigezeit in Frames (60 Hz): 500 ms bis 50 ms
     val FRAMES = listOf(30, 26, 22, 19, 16, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3)
@@ -103,7 +103,7 @@ data class GlanceState(
     override val round: Round,
     override val startLevel: Int,
     val seed: Long,
-    val relaxed: Boolean,
+    val difficulty: Difficulty,
     val modeStart: Int,
     // Sprosse auf der Frame-Leiter (0 = laengste Zeit)
     val rung: Int,
@@ -132,18 +132,19 @@ data class GlanceState(
 object GlanceGame : MiniGame<GlanceState, GlanceInput> {
     override fun startLevel(saved: Int): Int = GlanceRules.bands.warmUp(saved)
 
-    override fun start(seed: Long, level: Int, relaxed: Boolean): GlanceState {
+    override fun start(seed: Long, level: Int, difficulty: Difficulty): GlanceState {
         val l = level.coerceIn(1, GlanceRules.MAX_LEVEL)
         val m = GlanceRules.bands.modeStart(l)
         val rung = GlanceRules.rungFor(m, l)
-        val s = GlanceState(Round(), l, seed, relaxed, m, rung, 0, Trial(0, Mark.ORB, 0, emptyList(), 0, 0, 1))
+        val s = GlanceState(Round(), l, seed, difficulty, m, rung, 0, Trial(0, Mark.ORB, 0, emptyList(), 0, 0, 1))
         return s.copy(trial = newTrial(s, 0, 0))
     }
 
-    // Frames, die tatsaechlich gezeigt werden sollen (Gemaechlich laenger, mindestens 150 ms)
+    // Frames, die tatsaechlich gezeigt werden sollen (nach Schwierigkeit gestreckt, Entspannt mindestens 150 ms)
     fun framesFor(s: GlanceState): Int {
         val f = GlanceRules.FRAMES[s.rung]
-        return if (s.relaxed) maxOf(ceil(f * GlanceRules.RELAXED).toInt(), GlanceRules.RELAXED_MIN_FRAMES) else f
+        val min = if (s.difficulty == Difficulty.EASY) GlanceRules.EASY_MIN_FRAMES else 1
+        return maxOf(ceil(f * s.difficulty.pace - 1e-9).toInt(), min)
     }
 
     fun newTrial(s: GlanceState, no: Int, at: Long): Trial {

@@ -59,7 +59,7 @@ private const val OUT_MS = 420.0
 // Abstand zwischen Kometen in Kometen-Einheiten
 private const val SPACING = 1.5f
 
-// Flugzeit, fuer die Platz eingeplant wird (laengste Frist der Hohl-Stufen ohne Gemaechlich)
+// Flugzeit, fuer die Platz eingeplant wird (laengste Frist der Hohl-Stufen bei Normal)
 private const val DRIFT_SPAN_S = 3.2f
 
 // Schwarm-Brett: Wisch in eine von vier Richtungen; alle Bewegung haengt an der Spielzeit
@@ -156,7 +156,7 @@ private fun DrawScope.drawFlock(
     val ex = spots.maxOf { abs(it.x) } * u * SPACING + u * 1.3f
     val ey = spots.maxOf { abs(it.y) } * u * SPACING + u * 1.3f
     // Startpunkt so, dass auch der fliegende Schwarm im Brett bleibt
-    val span = u * SwarmRules.DRIFT_SPEED.toFloat() * DRIFT_SPAN_S * (if (s.relaxed) SwarmRules.RELAXED.toFloat() else 1f)
+    val span = u * SwarmRules.DRIFT_SPEED.toFloat() * DRIFT_SPAN_S * s.difficulty.pace.toFloat()
     val dv = f.drift?.vec() ?: Offset.Zero
     val cx = place(f.x, ex + span * maxOf(0f, -dv.x), size.width - ex - span * maxOf(0f, dv.x), size.width)
     val cy = place(f.y, ey + span * maxOf(0f, -dv.y), size.height - ey - span * maxOf(0f, dv.y), size.height)

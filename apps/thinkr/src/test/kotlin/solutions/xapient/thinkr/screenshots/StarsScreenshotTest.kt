@@ -12,6 +12,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import solutions.xapient.aapps.core.ui.AappsTheme
 import solutions.xapient.thinkr.Games
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.stars.StarsGame
 import solutions.xapient.thinkr.domain.stars.StarsState
 import solutions.xapient.thinkr.ui.Phase
@@ -37,7 +38,7 @@ class StarsScreenshotTest {
 
     // zwei perfekte Durchgaenge vorweg, damit Punkte und Kette stimmen
     private fun warm(seed: Long, level: Int): StarsState {
-        var s = StarsGame.start(seed, level, false)
+        var s = StarsGame.start(seed, level, Difficulty.NORMAL)
         repeat(2) {
             s = StarsGame.tick(s, s.recallAt)
             var t = s.round.now
@@ -92,9 +93,9 @@ class StarsScreenshotTest {
     @Test fun stars_perfect() = shot("stars_perfect") { Play(perfect()) }
     @Test fun stars_failed() = shot("stars_failed") { Play(failed()) }
     @Test fun stars_big() = shot("stars_big") { Play(show(13)) }
-    @Test fun stars_countdown() = shot("stars_countdown") { Games.Stars.Frozen(StarsGame.start(5, 4, false), Phase.COUNTDOWN, count = 3) }
+    @Test fun stars_countdown() = shot("stars_countdown") { Games.Stars.Frozen(StarsGame.start(5, 4, Difficulty.NORMAL), Phase.COUNTDOWN, count = 3) }
     @Test fun stars_countdown_de_font200() = shot("stars_countdown_de_font200", "+de", fontScale = 2f) {
-        Games.Stars.Frozen(StarsGame.start(5, 4, false), Phase.COUNTDOWN, count = 2)
+        Games.Stars.Frozen(StarsGame.start(5, 4, Difficulty.NORMAL), Phase.COUNTDOWN, count = 2)
     }
     @Test fun stars_paused() = shot("stars_paused") { Games.Stars.Frozen(recall(), Phase.PAUSED) }
 }

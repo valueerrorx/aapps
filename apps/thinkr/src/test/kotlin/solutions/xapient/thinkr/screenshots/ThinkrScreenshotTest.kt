@@ -14,6 +14,7 @@ import org.robolectric.annotation.GraphicsMode
 import solutions.xapient.aapps.core.ui.AappsTheme
 import solutions.xapient.thinkr.Games
 import solutions.xapient.thinkr.domain.Daily
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.echo.EchoGame
 import solutions.xapient.thinkr.domain.echo.EchoState
 import solutions.xapient.thinkr.ui.GameItem
@@ -50,7 +51,7 @@ class ThinkrScreenshotTest {
     private val today = 20261125
     private val week = listOf(true, true, false, false, false, false, false)
     private val weekDone = listOf(true, true, true, false, false, false, false)
-    private val levels = listOf(6, 3, 4, 5, 2, 7, 4, 3, 5)
+    private val levels = listOf(6, 3, 4, 5, 2, 7, 4, 3, 5, 4, 3, 2)
 
     // Lernpfad mit der echten Tagesauswahl; done = wie viele davon schon erledigt
     @Composable
@@ -79,7 +80,7 @@ class ThinkrScreenshotTest {
     private fun GamesList() = GamesScreen(
         Games.all.mapIndexed { i, def ->
             val daily = def.id in Daily.pick(today, Games.ids)
-            GameItem(def.id, stringResource(def.name), def.icon, listOf(6, 3, 4, 5, 2, 7, 4, 3, 5)[i], listOf(4280, 1840, 2310, 3650, 0, 2120, 3380, 1460, 5210)[i], daily = daily, doneToday = daily && i == 0)
+            GameItem(def.id, stringResource(def.name), def.icon, listOf(6, 3, 4, 5, 2, 7, 4, 3, 5, 4, 3, 2)[i], listOf(4280, 1840, 2310, 3650, 0, 2120, 3380, 1460, 5210, 2740, 6, 4)[i], daily = daily, doneToday = daily && i == 0)
         },
         onPlay = {}, onBack = {},
     )
@@ -91,7 +92,7 @@ class ThinkrScreenshotTest {
 
     // 1-back mitten im Spiel: 3 richtig, 1 falsch, 10 richtig = Multiplikator 3
     private fun echoPlay(): EchoState {
-        var s = EchoGame.start(11, 4, false)
+        var s = EchoGame.start(11, 4, Difficulty.NORMAL)
         s = EchoGame.tick(s, s.dueAt)
         repeat(14) { i ->
             val right = i != 3
@@ -103,7 +104,7 @@ class ThinkrScreenshotTest {
 
     // 2-back: zwei Merk-Karten, dann fuenf Antworten
     private fun echoTwoBack(): EchoState {
-        var s = EchoGame.start(5, 11, false)
+        var s = EchoGame.start(5, 11, Difficulty.NORMAL)
         s = EchoGame.tick(s, s.dueAt)
         s = EchoGame.tick(s, s.dueAt)
         repeat(5) { s = EchoGame.input(s, s.deck.matches[s.index], s.shownAt + 900) }
@@ -117,9 +118,9 @@ class ThinkrScreenshotTest {
     @Test fun echo_play_land() = shot("echo_play_land", "+land") { EchoPlay() }
     @Test fun echo_play_font200() = shot("echo_play_font200", fontScale = 2f) { EchoPlay() }
     @Test fun echo_2back() = shot("echo_2back") { Games.Echo.Frozen(echoTwoBack(), Phase.PLAYING) }
-    @Test fun echo_countdown() = shot("echo_countdown") { Games.Echo.Frozen(EchoGame.start(11, 4, false), Phase.COUNTDOWN, count = 3) }
+    @Test fun echo_countdown() = shot("echo_countdown") { Games.Echo.Frozen(EchoGame.start(11, 4, Difficulty.NORMAL), Phase.COUNTDOWN, count = 3) }
     @Test fun echo_countdown_de_font200() = shot("echo_countdown_de_font200", "+de", fontScale = 2f) {
-        Games.Echo.Frozen(EchoGame.start(5, 11, false), Phase.COUNTDOWN, count = 2)
+        Games.Echo.Frozen(EchoGame.start(5, 11, Difficulty.NORMAL), Phase.COUNTDOWN, count = 2)
     }
     @Test fun echo_paused() = shot("echo_paused") { Games.Echo.Frozen(echoPlay(), Phase.PAUSED) }
 
@@ -141,8 +142,8 @@ class ThinkrScreenshotTest {
 
     @Composable
     private fun Settings() = ThinkrSettings(
-        relaxed = false, onRelaxed = {}, safeColors = false, onSafeColors = {}, haptics = true, onHaptics = {}, sound = false, onSound = {},
-        levels = Games.all.mapIndexed { i, def -> LevelItem(def.id, stringResource(def.name), listOf(6, 3, 4, 5, 1, 7, 4, 3, 5)[i]) }, onReset = {}, onAbout = {}, onBack = {},
+        difficulty = Difficulty.NORMAL, onDifficulty = {}, safeColors = false, onSafeColors = {}, haptics = true, onHaptics = {}, sound = false, onSound = {},
+        levels = Games.all.mapIndexed { i, def -> LevelItem(def.id, stringResource(def.name), listOf(6, 3, 4, 5, 1, 7, 4, 3, 5, 4, 3, 2)[i]) }, onReset = {}, onAbout = {}, onBack = {},
     )
 
     @Test fun settings() = shot("settings") { Settings() }

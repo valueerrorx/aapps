@@ -1,5 +1,6 @@
 package solutions.xapient.thinkr.domain.bounce
 
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.MiniGame
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.Round
@@ -82,7 +83,6 @@ object BounceRules {
     const val SPEED = 9.0
     const val HOLD_OK_MS = 750L
     const val HOLD_BAD_MS = 1_300L
-    const val RELAXED = 1.5
 
     fun side(level: Int): Int = when {
         level >= 12 -> 8
@@ -140,7 +140,7 @@ data class BounceState(
     override val round: Round,
     override val startLevel: Int,
     val seed: Long,
-    val relaxed: Boolean,
+    val difficulty: Difficulty,
     // Stufe nach den gewerteten Aufgaben
     val stage: Int,
     val missRun: Int,
@@ -152,7 +152,7 @@ data class BounceState(
 
     override val steps: Int get() = bounced + bouncesAt(round.now)
 
-    private val scale: Double get() = if (relaxed) BounceRules.RELAXED else 1.0
+    private val scale: Double get() = difficulty.pace
     val hideAt: Long get() = shot.startAt + BounceRules.LEAD_MS + (BounceRules.showMs(shot.level) * scale).toLong()
     val doneAt: Long get() = if (shot.answered) shot.saidAt + shot.runMs else Long.MAX_VALUE
     val nextAt: Long get() = doneAt + if (shot.correct) BounceRules.HOLD_OK_MS else BounceRules.HOLD_BAD_MS
@@ -177,9 +177,9 @@ data class BounceState(
 object BounceGame : MiniGame<BounceState, Port> {
     override fun startLevel(saved: Int): Int = (saved.coerceIn(1, BounceRules.MAX_LEVEL) - 2).coerceAtLeast(1)
 
-    override fun start(seed: Long, level: Int, relaxed: Boolean): BounceState {
+    override fun start(seed: Long, level: Int, difficulty: Difficulty): BounceState {
         val l = level.coerceIn(1, BounceRules.MAX_LEVEL)
-        return BounceState(Round(), l, seed, relaxed, l, 0, newShot(seed, 0, l, 0))
+        return BounceState(Round(), l, seed, difficulty, l, 0, newShot(seed, 0, l, 0))
     }
 
     fun newShot(seed: Long, no: Int, level: Int, at: Long): Shot {

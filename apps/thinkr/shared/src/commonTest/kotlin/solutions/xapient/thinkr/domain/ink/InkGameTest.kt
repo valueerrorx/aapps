@@ -6,6 +6,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.Test
+import solutions.xapient.thinkr.domain.Difficulty
 import kotlin.math.abs
 import kotlin.math.cbrt
 import kotlin.math.pow
@@ -50,22 +51,22 @@ class InkGameTest {
         assertEquals(InkColor.SAFE, InkRules.colors(1, false))
         assertEquals(6, InkRules.colors(6, false).size)
         assertEquals(InkColor.SAFE, InkRules.colors(12, true))
-        val early = g.start(3, 4, false)
+        val early = g.start(3, 4, Difficulty.NORMAL)
         assertTrue(early.cards.all { it.meaningInk == null && it.meaning in InkColor.SAFE && it.ink in InkColor.SAFE && it.word in InkColor.SAFE })
-        val late = g.start(3, 12, false)
+        val late = g.start(3, 12, Difficulty.NORMAL)
         assertTrue(late.cards.all { it.meaningInk != null })
         assertTrue(late.cards.any { it.ink == InkColor.RED || it.ink == InkColor.GREEN })
     }
 
     @Test fun safeModeNeverUsesRedOrGreen() {
-        val s = g.start(3, 14, false, safeColors = true)
+        val s = g.start(3, 14, Difficulty.NORMAL, safeColors = true)
         assertTrue(s.safe)
         val used = s.cards.flatMap { listOfNotNull(it.meaning, it.meaningInk, it.word, it.ink) }.toSet()
         assertEquals(InkColor.SAFE.toSet(), used)
     }
 
     @Test fun rightAnswerScoresWrongResets() {
-        var s = g.start(5, 1, false)
+        var s = g.start(5, 1, Difficulty.NORMAL)
         repeat(4) { s = g.input(s, s.card.match, s.shownAt + 300) }
         assertEquals(4 * InkRules.POINTS, s.round.score)
         assertEquals(2, s.round.combo.mult)
@@ -77,7 +78,7 @@ class InkGameTest {
     }
 
     @Test fun deadlineExpiresAsMiss() {
-        val s = g.start(5, 3, false)
+        val s = g.start(5, 3, Difficulty.NORMAL)
         assertEquals(0, g.tick(s, s.dueAt - 1).index)
         val t = g.tick(s, s.dueAt)
         assertEquals(1, t.index)
@@ -87,19 +88,19 @@ class InkGameTest {
     }
 
     @Test fun inputDuringGapIgnored() {
-        var s = g.start(5, 3, false)
+        var s = g.start(5, 3, Difficulty.NORMAL)
         s = g.input(s, true, 200)
         val t = g.input(s, true, 250)
         assertEquals(s.index, t.index)
         assertEquals(s.round.answered, t.round.answered)
     }
 
-    @Test fun relaxedGivesMoreTime() {
-        assertTrue(abs((g.start(1, 3, false).deadlineMs * 1.5).toLong() - g.start(1, 3, true).deadlineMs) <= 1)
+    @Test fun easyGivesMoreTime() {
+        assertTrue(abs((g.start(1, 3, Difficulty.NORMAL).deadlineMs * 1.5).toLong() - g.start(1, 3, Difficulty.EASY).deadlineMs) <= 1)
     }
 
     @Test fun levelClimbsWithFastRightAnswers() {
-        var s = g.start(8, 3, false)
+        var s = g.start(8, 3, Difficulty.NORMAL)
         repeat(40) { s = g.input(s, s.card.match, s.shownAt + 200) }
         assertTrue(s.level > 3)
         // hoechstens eine Spielart hinauf
@@ -109,7 +110,7 @@ class InkGameTest {
     }
 
     @Test fun roundEndsAfterSixtySeconds() {
-        var s = g.start(2, 1, false)
+        var s = g.start(2, 1, Difficulty.NORMAL)
         s = g.tick(s, 61_000)
         assertTrue(s.round.isOver)
         assertTrue(s.round.wrong > 10)

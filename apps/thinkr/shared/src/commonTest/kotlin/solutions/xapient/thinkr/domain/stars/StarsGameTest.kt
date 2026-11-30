@@ -4,6 +4,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.test.Test
+import solutions.xapient.thinkr.domain.Difficulty
 import kotlin.random.Random
 
 class StarsGameTest {
@@ -70,23 +71,23 @@ class StarsGameTest {
     }
 
     @Test fun phasesFollowTime() {
-        val s = g.start(3, 4, false)
+        val s = g.start(3, 4, Difficulty.NORMAL)
         assertEquals(StarsPhase.LEAD, s.phase(0))
         assertEquals(StarsPhase.SHOW, s.phase(StarsRules.LEAD_MS))
         assertEquals(StarsPhase.RECALL, s.phase(StarsRules.LEAD_MS + StarsRules.showMs(4)))
-        val relaxed = g.start(3, 4, true)
+        val relaxed = g.start(3, 4, Difficulty.EASY)
         assertEquals((StarsRules.showMs(4) * 1.5).toLong(), relaxed.recallAt - relaxed.showAt)
     }
 
     @Test fun tapsDuringShowDoNothing() {
-        val s = g.tick(g.start(3, 1, false), StarsRules.LEAD_MS + 10)
+        val s = g.tick(g.start(3, 1, Difficulty.NORMAL), StarsRules.LEAD_MS + 10)
         val t = g.input(s, s.pass.stars.first(), s.round.now)
         assertEquals(0, t.pass.taps.size)
         assertEquals(0, t.round.answered)
     }
 
     @Test fun perfectPassScoresAndLevelsUp() {
-        val s = g.start(7, 3, false)
+        val s = g.start(7, 3, Difficulty.NORMAL)
         val x = solve(s)
         assertTrue(x.pass.perfect)
         assertEquals(4, x.level)
@@ -99,13 +100,13 @@ class StarsGameTest {
     }
 
     @Test fun oneErrorKeepsLevelTwoErrorsDropAndEndPass() {
-        val one = solve(g.start(7, 5, false), errors = 1)
+        val one = solve(g.start(7, 5, Difficulty.NORMAL), errors = 1)
         assertTrue(one.pass.done)
         assertFalse(one.pass.perfect)
         assertEquals(5, one.level)
         assertEquals(0, one.cheers)
 
-        val two = solve(g.start(7, 5, false), errors = 2)
+        val two = solve(g.start(7, 5, Difficulty.NORMAL), errors = 2)
         assertTrue(two.pass.done)
         assertEquals(0, two.pass.found)
         assertEquals(4, two.level)
@@ -113,7 +114,7 @@ class StarsGameTest {
     }
 
     @Test fun sameCellCountsOnce() {
-        var x = toRecall(g.start(9, 2, false))
+        var x = toRecall(g.start(9, 2, Difficulty.NORMAL))
         val c = x.pass.stars.first()
         x = g.input(x, c, x.round.now + 1)
         x = g.input(x, c, x.round.now + 2)
@@ -125,7 +126,7 @@ class StarsGameTest {
     }
 
     @Test fun nextPassAfterReveal() {
-        val x = solve(g.start(7, 3, false))
+        val x = solve(g.start(7, 3, Difficulty.NORMAL))
         val end = x.pass.endAt
         assertEquals(0, g.tick(x, end + StarsRules.REVEAL_OK_MS - 1).pass.no)
         val n = g.tick(x, end + StarsRules.REVEAL_OK_MS)
@@ -144,7 +145,7 @@ class StarsGameTest {
     }
 
     @Test fun perfectPlayerClimbsAndRoundEndsOnTime() {
-        var x = g.start(1, 1, false)
+        var x = g.start(1, 1, Difficulty.NORMAL)
         while (!x.round.isOver) {
             x = if (x.pass.done || x.phase() != StarsPhase.RECALL) g.tick(x, minOf(x.round.now + 50, x.round.durationMs)) else solve(x)
         }

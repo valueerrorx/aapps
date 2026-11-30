@@ -2,6 +2,7 @@ package solutions.xapient.thinkr
 
 import solutions.xapient.aapps.core.ui.KeyValues
 import solutions.xapient.thinkr.domain.Codec
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.Journal
 
 // Fortschritt, Verlauf und Einstellungen; Backup ist aus
@@ -18,9 +19,9 @@ class Prefs(private val kv: KeyValues) {
         get() = kv.bool("sound", false)
         set(v) = kv.putBool("sound", v)
 
-    var relaxed: Boolean
-        get() = kv.bool("relaxed", false)
-        set(v) = kv.putBool("relaxed", v)
+    var difficulty: Difficulty
+        get() = Difficulty.of(kv.string("difficulty", null)) ?: Difficulty.NORMAL
+        set(v) = kv.putString("difficulty", v.key)
 
     // Farbenblind-Modus: Tinte nur mit den vier sicheren Farben
     var safeColors: Boolean

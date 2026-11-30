@@ -91,10 +91,10 @@ interface Play {
 interface MiniGame<S : Play, I> {
     fun startLevel(saved: Int): Int = (saved - 2).coerceAtLeast(1)
 
-    fun start(seed: Long, level: Int, relaxed: Boolean): S
+    fun start(seed: Long, level: Int, difficulty: Difficulty): S
 
     // safeColors: nur farbenblind-sichere Farben (nur Spiele mit Farbe als Merkmal werten das aus)
-    fun start(seed: Long, level: Int, relaxed: Boolean, safeColors: Boolean): S = start(seed, level, relaxed)
+    fun start(seed: Long, level: Int, difficulty: Difficulty, safeColors: Boolean): S = start(seed, level, difficulty)
 
     fun tick(s: S, t: Long): S
 

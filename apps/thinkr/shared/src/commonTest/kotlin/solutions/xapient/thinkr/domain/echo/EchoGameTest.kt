@@ -4,14 +4,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.Test
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.Round
 
 class EchoGameTest {
     private val g = EchoGame
 
     // eine Runde mit 1-back ab Stufe 1, erste Antwort-Karte steht ab 1320 ms
-    private fun firstAnswerCard(level: Int = 1, relaxed: Boolean = false): EchoState {
-        val s = g.start(7, level, relaxed)
+    private fun firstAnswerCard(level: Int = 1, difficulty: Difficulty = Difficulty.NORMAL): EchoState {
+        val s = g.start(7, level, difficulty)
         return g.tick(s, s.dueAt)
     }
 
@@ -28,12 +29,12 @@ class EchoGameTest {
     }
 
     @Test fun startsOnLevelDeadline() {
-        val s = g.start(1, 5, false)
+        val s = g.start(1, 5, Difficulty.NORMAL)
         assertEquals(5, s.level)
         assertEquals(5, s.startLevel)
         assertEquals(1, s.nBack)
         assertEquals(EchoRules.deadline(1, 5).toLong(), s.deadlineMs)
-        val t = g.start(1, 11, false)
+        val t = g.start(1, 11, Difficulty.NORMAL)
         assertEquals(2, t.nBack)
         assertEquals(11, t.level)
     }
@@ -52,7 +53,7 @@ class EchoGameTest {
     }
 
     @Test fun memoCardAdvancesByItself() {
-        val s = g.start(7, 1, false)
+        val s = g.start(7, 1, Difficulty.NORMAL)
         assertTrue(s.isMemo)
         assertEquals(0, g.tick(s, EchoRules.MEMO_MS - 1).index)
         val t = g.tick(s, EchoRules.MEMO_MS)
@@ -62,7 +63,7 @@ class EchoGameTest {
     }
 
     @Test fun inputOnMemoCardIsIgnored() {
-        val s = g.start(7, 1, false)
+        val s = g.start(7, 1, Difficulty.NORMAL)
         val t = g.input(s, true, 300)
         assertEquals(0, t.index)
         assertEquals(0, t.round.answered)
@@ -122,13 +123,21 @@ class EchoGameTest {
         assertEquals(s.index + 3, t.index)
     }
 
-    @Test fun relaxedGivesHalfAgainAsMuchTime() {
-        val n = g.start(7, 4, false)
-        val r = g.start(7, 4, true)
+    @Test fun easyGivesHalfAgainAsMuchTime() {
+        val n = g.start(7, 4, Difficulty.NORMAL)
+        val r = g.start(7, 4, Difficulty.EASY)
         assertEquals((n.stair.value * 1.5).toLong(), r.deadlineMs)
         assertEquals((EchoRules.MEMO_MS * 1.5).toLong(), r.memoMs)
-        // Stufe haengt an der Treppe, nicht an der Gemaechlich-Zeit
+        // Stufe haengt an der Treppe, nicht an der Schwierigkeit
         assertEquals(4, r.level)
+    }
+
+    @Test fun hardGivesLessTime() {
+        val n = g.start(7, 4, Difficulty.NORMAL)
+        val h = g.start(7, 4, Difficulty.HARD)
+        assertEquals((n.stair.value * Difficulty.HARD.pace).toLong(), h.deadlineMs)
+        assertTrue(h.memoMs < n.memoMs)
+        assertEquals(4, h.level)
     }
 
     @Test fun threeCorrectInARowShortenDeadline() {
@@ -149,7 +158,7 @@ class EchoGameTest {
 
     @Test fun idleRoundSameWithFramesOrOneJump() {
         // keine Antworten: Frame fuer Frame ergibt dasselbe wie ein Sprung, Fehler nur fuer Fristen vor dem Ende
-        val s = g.start(3, 1, false)
+        val s = g.start(3, 1, Difficulty.NORMAL)
         val jump = g.tick(s, 200_000)
         var frames = s
         var t = 0L
@@ -162,7 +171,7 @@ class EchoGameTest {
     }
 
     @Test fun perfectPlayClimbsOneModeAtMost() {
-        val s = playAll(g.start(5, 1, false), right = true)
+        val s = playAll(g.start(5, 1, Difficulty.NORMAL), right = true)
         assertEquals(EchoRules.TWO_BACK, s.level)
         assertEquals(100, s.round.accuracy)
         assertTrue(s.round.score > 0)
@@ -170,7 +179,7 @@ class EchoGameTest {
     }
 
     @Test fun hopelessPlayDropsOneModeAtMost() {
-        val s = playAll(g.start(5, 12, false), right = false)
+        val s = playAll(g.start(5, 12, Difficulty.NORMAL), right = false)
         assertEquals(EchoRules.TWO_BACK - 1, s.level)
         assertEquals(0, s.round.score)
     }
@@ -197,6 +206,6 @@ class EchoGameTest {
     }
 
     @Test fun sameSeedSamePlay() {
-        assertEquals(playAll(g.start(9, 3, false), true, 333), playAll(g.start(9, 3, false), true, 333))
+        assertEquals(playAll(g.start(9, 3, Difficulty.NORMAL), true, 333), playAll(g.start(9, 3, Difficulty.NORMAL), true, 333))
     }
 }

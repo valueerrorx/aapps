@@ -1,5 +1,6 @@
 package solutions.xapient.thinkr.domain.slalom
 
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.MiniGame
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.Round
@@ -34,11 +35,11 @@ data class Row(val no: Int, val z: Double, val obstacles: List<Obstacle>, val sa
 object SlalomRules {
     const val MAX_LEVEL = 14
     const val LIVES = 3
-    const val BASE_SPEED = 14.0
+    const val BASE_SPEED = 20.0
     const val LEVEL_STEP = 1.06
-    const val SPEED_UP = 1.06
+    const val SPEED_UP = 1.07
     const val SPEED_DOWN = 0.9
-    const val CLEAN_MS = 10_000L
+    const val CLEAN_MS = 8_000L
     const val LANE_MS = 160L
     const val REACT_S = 0.62
     const val SHIFT_S = 0.34
@@ -48,7 +49,6 @@ object SlalomRules {
     const val NEAR_MS = 700L
     const val SAFE_MS = 900L
     const val START_S = 2.2
-    const val RELAXED = 1.5
 
     // je Runde hoechstens so viele Stufen hinauf bzw. hinunter
     const val MAX_UP = 3
@@ -63,8 +63,17 @@ object SlalomRules {
     fun speed(level: Int): Double = BASE_SPEED * LEVEL_STEP.pow(level.coerceIn(1, MAX_LEVEL) - 1)
 
     // Stufe zum Tempo: hoechste, deren Starttempo erreicht ist
+    // Hoechsttempo in der Runde: Sicht bleibt ueber gut 1 s
+    val TOP_SPEED: Double get() = speed(MAX_LEVEL) * 1.3
+
+    // saubere Strecke: schneller bis TOP_SPEED, hoeherer Start bleibt
+    fun speedUp(v: Double): Double = (v * SPEED_UP).coerceAtMost(maxOf(v, TOP_SPEED))
+
     fun levelOf(speed: Double): Int =
         (1 + (ln(speed / BASE_SPEED) / ln(LEVEL_STEP) + 1e-6).toInt()).coerceIn(1, MAX_LEVEL)
+
+    // Zufallsluft zwischen Reihen in s: mit der Stufe dichter, Mindestabstand bleibt
+    fun slack(level: Int): Double = 0.55 - 0.03 * (level.coerceIn(1, MAX_LEVEL) - 1)
 
     fun slideShare(level: Int): Double = if (level < 6) 0.0 else (0.05 * (level - 5)).coerceAtMost(0.35)
 
@@ -81,7 +90,7 @@ object Rows {
         if (safe !in 0 until lanes) safe = prevSafe - dir * shift
         safe = safe.coerceIn(0, lanes - 1)
         val moved = abs(safe - prevSafe)
-        val gap = speed * (SlalomRules.REACT_S + SlalomRules.SHIFT_S * moved + rng.nextDouble() * 0.55)
+        val gap = speed * (SlalomRules.REACT_S + SlalomRules.SHIFT_S * moved + rng.nextDouble() * SlalomRules.slack(level))
         val z = prevZ + gap
         // Zahl der gesperrten Spuren: mit der Stufe mehr, enge Tore ab Stufe 10
         val maxBlock = lanes - 1
@@ -111,7 +120,7 @@ data class SlalomState(
     override val round: Round,
     override val startLevel: Int,
     val seed: Long,
-    val relaxed: Boolean,
+    val difficulty: Difficulty,
     val lanes: Int,
     val lane: Int,
     val laneFrom: Int,
@@ -130,9 +139,9 @@ data class SlalomState(
     val crashAt: Long = -1,
     val nearAt: Long = -1,
 ) : Play {
-    private val scale: Double get() = if (relaxed) SlalomRules.RELAXED else 1.0
+    private val scale: Double get() = difficulty.pace
 
-    // Stufe nach dem Tempo (Gemaechlich gleich bewertet), je Runde begrenzt
+    // Stufe nach dem Tempo (jede Schwierigkeit gleich bewertet), je Runde begrenzt
     override val level: Int
         get() = SlalomRules.levelOf(speed * scale)
             .coerceIn(startLevel - SlalomRules.MAX_DOWN, startLevel + SlalomRules.MAX_UP)
@@ -149,13 +158,13 @@ data class SlalomState(
 object SlalomGame : MiniGame<SlalomState, Int> {
     override fun startLevel(saved: Int): Int = (saved.coerceIn(1, SlalomRules.MAX_LEVEL) - 2).coerceAtLeast(1)
 
-    override fun start(seed: Long, level: Int, relaxed: Boolean): SlalomState {
+    override fun start(seed: Long, level: Int, difficulty: Difficulty): SlalomState {
         val l = level.coerceIn(1, SlalomRules.MAX_LEVEL)
         val lanes = SlalomRules.lanes(l)
-        val v = SlalomRules.speed(l) / if (relaxed) SlalomRules.RELAXED else 1.0
+        val v = SlalomRules.speed(l) / difficulty.pace
         val mid = lanes / 2
         val first = Rows.make(seed, 0, v * SlalomRules.START_S - v * SlalomRules.REACT_S, mid, lanes, l, v)
-        val s = SlalomState(Round(), l, seed, relaxed, lanes, mid, mid, -10_000, 0.0, v, 0, SlalomRules.LIVES, -1, listOf(first), 1)
+        val s = SlalomState(Round(), l, seed, difficulty, lanes, mid, mid, -10_000, 0.0, v, 0, SlalomRules.LIVES, -1, listOf(first), 1)
         return fill(s)
     }
 
@@ -185,7 +194,7 @@ object SlalomGame : MiniGame<SlalomState, Int> {
             // nie ueber die naechste Reihe hinaus, ohne sie zu werten
             val z = if (next == rowAt && row != null) row.z + 1e-9 else minOf(x.z + dz, (row?.z ?: Double.MAX_VALUE) - 1e-9)
             x = x.copy(round = x.round.at(next), z = z)
-            if (next == upAt && next < x.round.durationMs) x = x.copy(speed = x.speed * SlalomRules.SPEED_UP, cleanSince = upAt)
+            if (next == upAt && next < x.round.durationMs) x = x.copy(speed = SlalomRules.speedUp(x.speed), cleanSince = upAt)
             if (next == rowAt && row != null) x = pass(x, row, next)
             x = fill(x)
         }

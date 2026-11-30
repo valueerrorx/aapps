@@ -12,6 +12,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import solutions.xapient.aapps.core.ui.AappsTheme
 import solutions.xapient.thinkr.Games
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.bounce.BounceGame
 import solutions.xapient.thinkr.domain.bounce.BounceRules
 import solutions.xapient.thinkr.domain.bounce.BounceState
@@ -39,7 +40,7 @@ class BounceScreenshotTest {
 
     // ein paar Aufgaben richtig loesen, dann die naechste bis zum Zeigen
     private fun warm(seed: Long, level: Int, solved: Int): BounceState {
-        var s = BounceGame.start(seed, level, false)
+        var s = BounceGame.start(seed, level, Difficulty.NORMAL)
         repeat(solved) {
             val x = BounceGame.tick(s, s.hideAt)
             val a = BounceGame.input(x, x.shot.trace.exit, x.round.now + 600)
@@ -78,9 +79,9 @@ class BounceScreenshotTest {
     @Test fun bounce_solve() = shot("bounce_solve") { Play(solving()) }
     @Test fun bounce_wrong() = shot("bounce_wrong") { Play(wrong()) }
     @Test fun bounce_big() = shot("bounce_big") { Play(big()) }
-    @Test fun bounce_countdown() = shot("bounce_countdown") { Games.Bounce.Frozen(BounceGame.start(3, 4, false), Phase.COUNTDOWN, count = 3) }
+    @Test fun bounce_countdown() = shot("bounce_countdown") { Games.Bounce.Frozen(BounceGame.start(3, 4, Difficulty.NORMAL), Phase.COUNTDOWN, count = 3) }
     @Test fun bounce_countdown_de_font200() = shot("bounce_countdown_de_font200", "+de", fontScale = 2f) {
-        Games.Bounce.Frozen(BounceGame.start(3, 4, false), Phase.COUNTDOWN, count = 2)
+        Games.Bounce.Frozen(BounceGame.start(3, 4, Difficulty.NORMAL), Phase.COUNTDOWN, count = 2)
     }
     @Test fun bounce_paused() = shot("bounce_paused") { Games.Bounce.Frozen(asking(), Phase.PAUSED) }
 }

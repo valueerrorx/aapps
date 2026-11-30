@@ -19,10 +19,12 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import solutions.xapient.aapps.core.ui.AboutScreen
 import solutions.xapient.aapps.core.ui.SettingsAction
+import solutions.xapient.aapps.core.ui.SettingsChoice
 import solutions.xapient.aapps.core.ui.SettingsDivider
 import solutions.xapient.aapps.core.ui.SettingsGroup
 import solutions.xapient.aapps.core.ui.SettingsScreen
 import solutions.xapient.aapps.core.ui.SettingsToggle
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.GameId
 
 // Stufe je Spiel zum Zuruecksetzen (zweimal tippen)
@@ -30,8 +32,8 @@ data class LevelItem(val id: GameId, val name: String, val level: Int)
 
 @Composable
 fun ThinkrSettings(
-    relaxed: Boolean,
-    onRelaxed: (Boolean) -> Unit,
+    difficulty: Difficulty,
+    onDifficulty: (Difficulty) -> Unit,
     safeColors: Boolean,
     onSafeColors: (Boolean) -> Unit,
     haptics: Boolean,
@@ -49,7 +51,16 @@ fun ThinkrSettings(
     if (confirm != null && confirmInitially == null) LaunchedEffect(confirm) { delay(3000); confirm = null }
     SettingsScreen(onBack) {
         SettingsGroup(stringResource(Res.string.group_play)) {
-            SettingsToggle(stringResource(Res.string.relaxed), relaxed, onRelaxed, stringResource(Res.string.relaxed_sub))
+            SettingsChoice(
+                stringResource(Res.string.difficulty),
+                listOf(
+                    Difficulty.EASY to stringResource(Res.string.difficulty_easy),
+                    Difficulty.NORMAL to stringResource(Res.string.difficulty_normal),
+                    Difficulty.HARD to stringResource(Res.string.difficulty_hard),
+                ),
+                difficulty,
+                onDifficulty,
+            )
             SettingsDivider()
             SettingsToggle(stringResource(Res.string.safe_colors), safeColors, onSafeColors, stringResource(Res.string.safe_colors_sub))
         }
@@ -99,8 +110,11 @@ fun ThinkrAbout(versionName: String, onBack: () -> Unit) {
             stringResource(Res.string.note_drops),
             stringResource(Res.string.note_glance),
             stringResource(Res.string.note_slalom),
+            stringResource(Res.string.note_pendulum),
+            stringResource(Res.string.note_ferry),
+            stringResource(Res.string.note_mosaic),
             stringResource(Res.string.note_daily),
-            stringResource(Res.string.note_relaxed),
+            stringResource(Res.string.note_difficulty),
             stringResource(Res.string.note_access),
             stringResource(Res.string.note_health),
         ),

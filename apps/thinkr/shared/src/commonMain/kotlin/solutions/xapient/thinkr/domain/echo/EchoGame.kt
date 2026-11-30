@@ -1,6 +1,7 @@
 package solutions.xapient.thinkr.domain.echo
 
 import solutions.xapient.thinkr.domain.Bands
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.MiniGame
 import solutions.xapient.thinkr.domain.Play
 import solutions.xapient.thinkr.domain.Round
@@ -15,7 +16,6 @@ object EchoRules {
     const val STEP = 0.88
     const val MEMO_MS = 1200L
     const val GAP_MS = 120L
-    const val RELAXED = 1.5
     const val POINTS = 50
     const val FAST_BONUS = 15
     const val DECK = 400
@@ -49,14 +49,14 @@ data class EchoState(
     val index: Int,
     val shownAt: Long,
     val stair: Staircase,
-    val relaxed: Boolean,
+    val difficulty: Difficulty,
     val last: EchoAnswer? = null,
 ) : Play {
     override val level: Int get() = EchoRules.levelOf(modeStart, stair.value)
     val nBack: Int get() = EchoRules.nBack(modeStart)
     val isMemo: Boolean get() = index < nBack
     val card: Glyph get() = deck.cards[index]
-    private val scale: Double get() = if (relaxed) EchoRules.RELAXED else 1.0
+    private val scale: Double get() = difficulty.pace
     val deadlineMs: Long get() = (stair.value * scale).toLong()
     val memoMs: Long get() = (EchoRules.MEMO_MS * scale).toLong()
 
@@ -69,11 +69,11 @@ object EchoGame : MiniGame<EchoState, Boolean> {
     // Aufwaermen ueberschreitet nie den Beginn der Spielart
     override fun startLevel(saved: Int): Int = EchoRules.bands.warmUp(saved)
 
-    override fun start(seed: Long, level: Int, relaxed: Boolean): EchoState {
+    override fun start(seed: Long, level: Int, difficulty: Difficulty): EchoState {
         val l = level.coerceIn(1, EchoRules.MAX_LEVEL)
         val m = EchoRules.modeStart(l)
         val deck = EchoDeck.deal(Random(seed), EchoRules.DECK, EchoRules.nBack(m), EchoRules.similar(m))
-        return EchoState(Round(), l, m, deck, index = 0, shownAt = 0, stair = EchoRules.stairFor(m, l), relaxed = relaxed)
+        return EchoState(Round(), l, m, deck, index = 0, shownAt = 0, stair = EchoRules.stairFor(m, l), difficulty = difficulty)
     }
 
     override fun tick(s: EchoState, t: Long): EchoState {

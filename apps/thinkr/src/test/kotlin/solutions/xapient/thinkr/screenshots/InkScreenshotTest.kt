@@ -12,6 +12,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import solutions.xapient.aapps.core.ui.AappsTheme
 import solutions.xapient.thinkr.Games
+import solutions.xapient.thinkr.domain.Difficulty
 import solutions.xapient.thinkr.domain.ink.InkGame
 import solutions.xapient.thinkr.domain.ink.InkState
 import solutions.xapient.thinkr.ui.Phase
@@ -37,7 +38,7 @@ class InkScreenshotTest {
 
     // n Antworten (Nummern in wrong falsch), dann kurz nach dem Hereinklappen festgehalten
     private fun play(level: Int, n: Int, wrong: Set<Int> = emptySet(), safe: Boolean = false, after: Long = 600, seed: Long = 21): InkState {
-        var s = InkGame.start(seed, level, false, safe)
+        var s = InkGame.start(seed, level, Difficulty.NORMAL, safe)
         repeat(n) { i -> s = InkGame.input(s, if (i in wrong) !s.card.match else s.card.match, s.shownAt + 800) }
         return InkGame.tick(s, s.shownAt + after)
     }
@@ -54,9 +55,9 @@ class InkScreenshotTest {
     @Test fun ink_tinted() = shot("ink_tinted") { Play(play(12, 9, seed = 8)) }
     @Test fun ink_tinted_de() = shot("ink_tinted_de", "+de") { Play(play(12, 9, seed = 8)) }
     @Test fun ink_colorblind() = shot("ink_colorblind") { Play(play(12, 5, safe = true, seed = 8)) }
-    @Test fun ink_countdown() = shot("ink_countdown") { Games.Ink.Frozen(InkGame.start(21, 3, false), Phase.COUNTDOWN, count = 3) }
+    @Test fun ink_countdown() = shot("ink_countdown") { Games.Ink.Frozen(InkGame.start(21, 3, Difficulty.NORMAL), Phase.COUNTDOWN, count = 3) }
     @Test fun ink_countdown_de_font200() = shot("ink_countdown_de_font200", "+de", fontScale = 2f) {
-        Games.Ink.Frozen(InkGame.start(21, 3, false), Phase.COUNTDOWN, count = 2)
+        Games.Ink.Frozen(InkGame.start(21, 3, Difficulty.NORMAL), Phase.COUNTDOWN, count = 2)
     }
     @Test fun ink_paused() = shot("ink_paused") { Games.Ink.Frozen(play(3, 11), Phase.PAUSED) }
 }

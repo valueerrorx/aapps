@@ -237,6 +237,38 @@ object ThinkrIcons {
         }
     }
 
+    // Pendel: zwei Felder uebereinander, im unteren eine Karte
+    val Pendulum: ImageVector by lazy {
+        line("pendulum") {
+            rect(4.5f, 3.5f, 19.5f, 10.5f)
+            rect(4.5f, 13.5f, 19.5f, 20.5f)
+            rect(9.5f, 15f, 14.5f, 19f)
+            dot(7f, 6f, 1f)
+        }
+    }
+
+    // Faehre: Boot auf einer Welle, darueber zwei Anleger mit Weg
+    val Ferry: ImageVector by lazy {
+        line("ferry") {
+            moveTo(4.5f, 13.5f); lineTo(19.5f, 13.5f); lineTo(17f, 17f); lineTo(7f, 17f); close()
+            moveTo(9f, 13.5f); lineTo(9f, 10.5f); lineTo(15f, 10.5f); lineTo(15f, 13.5f)
+            moveTo(7.6f, 5f); lineTo(16.4f, 5f)
+            dot(6f, 5f, 1.6f)
+            dot(18f, 5f, 1.6f)
+            moveTo(3.5f, 20.5f); curveTo(6f, 18.8f, 8.5f, 18.8f, 12f, 20.5f); curveTo(15.5f, 22.2f, 18f, 22.2f, 20.5f, 20.5f)
+        }
+    }
+
+    // Mosaik: Quadrat aus drei verzahnten Teilen
+    val Mosaic: ImageVector by lazy {
+        line("mosaic") {
+            moveTo(4f, 4f); lineTo(20f, 4f); lineTo(20f, 20f); lineTo(4f, 20f); close()
+            moveTo(4f, 12f); lineTo(9.5f, 12f); lineTo(9.5f, 8f); lineTo(14.5f, 8f); lineTo(14.5f, 4f)
+            moveTo(9.5f, 12f); lineTo(9.5f, 20f)
+            moveTo(9.5f, 15.5f); lineTo(14.5f, 15.5f); lineTo(14.5f, 8f); moveTo(14.5f, 12f); lineTo(20f, 12f)
+        }
+    }
+
     // Loeschen: Taste mit Pfeil nach links
     val Erase: ImageVector by lazy {
         line("erase") {
