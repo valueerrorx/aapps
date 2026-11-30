@@ -74,6 +74,7 @@ class GameDef<S : Play, I>(
     fun startLevel(saved: Int): Int = game.startLevel(saved)
 
     // Typen bleiben hier gebunden, die Registry kennt nur GameDef<*, *>
+    // jede Runde beginnt mit der Anleitung, Start nur per Knopf
     @Composable
     fun Host(
         seed: Long,
@@ -84,8 +85,7 @@ class GameDef<S : Play, I>(
         onFinish: (Play) -> Unit,
         onQuit: () -> Unit,
         safeColors: Boolean = false,
-        intro: Boolean = false,
-    ) = GameHost(this, seed, level, difficulty, haptics, tones, onFinish, onQuit, initialPhase = if (intro) Phase.INTRO else Phase.COUNTDOWN, safeColors = safeColors)
+    ) = GameHost(this, seed, level, difficulty, haptics, tones, onFinish, onQuit, initialPhase = Phase.INTRO, safeColors = safeColors)
 
     // fuer Screenshots: fester Stand, keine Uhr
     @Composable

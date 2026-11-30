@@ -39,7 +39,7 @@ class GameHostTest {
         }
     }
 
-    private fun launch(def: GameDef<*, *> = Games.Echo) {
+    private fun show(def: GameDef<*, *>) {
         rule.runOnUiThread {
             rule.activity.setContent {
                 AappsTheme(ThinkrAccent) {
@@ -49,6 +49,23 @@ class GameHostTest {
         }
         rule.mainClock.autoAdvance = false
         settle()
+    }
+
+    // jede Runde beginnt mit der Anleitung, Start per Knopf
+    private fun launch(def: GameDef<*, *> = Games.Echo) {
+        show(def)
+        rule.onNodeWithText("START").performClick()
+        settle()
+    }
+
+    @Test fun introStaysUntilStartPressed() {
+        show(Games.Ferry)
+        rule.mainClock.advanceTimeBy(10_000)
+        settle()
+        rule.onNodeWithText("START").assertExists()
+        rule.mainClock.advanceTimeBy(Round.DURATION_MS + 2_000)
+        settle()
+        assertTrue(finished.isEmpty())
     }
 
     private fun paused() = rule.onNodeWithText("END ROUND").assertExists()
