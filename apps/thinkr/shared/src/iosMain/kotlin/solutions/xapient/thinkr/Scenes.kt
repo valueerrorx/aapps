@@ -48,7 +48,7 @@ internal fun SceneContent(scene: Scene, versionName: String) {
     AppsTheme {
         when (scene) {
             Scene.HOME -> Home()
-            Scene.SWITCHES -> Games.Switches.Frozen(Pilot.play(SwitchesGame.start(3, 1, false), 23_350), Phase.PLAYING)
+            Scene.SWITCHES -> Games.Switches.Frozen(Pilot.play(SwitchesGame.start(17, 6, false), 31_200, wrong = setOf(6)), Phase.PLAYING)
             Scene.STARS -> Games.Stars.Frozen(starsRecall(), Phase.PLAYING)
             Scene.SLALOM -> Games.Slalom.Frozen(slalomBanking(4, 3, 9_000), Phase.PLAYING)
             Scene.ECHO -> Games.Echo.Frozen(echoPlay(), Phase.PLAYING)
