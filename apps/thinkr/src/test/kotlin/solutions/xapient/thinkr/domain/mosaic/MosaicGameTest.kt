@@ -90,7 +90,7 @@ class MosaicGameTest {
             val real = m.pieces.filter { !it.decoy }
             assertEquals(MosaicRules.pieces(l), real.size)
             assertEquals(MosaicRules.decoys(l), m.pieces.count { it.decoy })
-            val cells = real.flatMap { p -> p.goal.map { P(it.x + p.home!!.x, it.y + p.home.y) } }
+            val cells = real.flatMap { p -> val h = p.home!!; p.goal.map { P(it.x + h.x, it.y + h.y) } }
             assertEquals("Teile ueberlappen", cells.size, cells.toSet().size)
             assertEquals(m.shape, cells.toSet())
             assertTrue(m.shape.all { it.x in 0 until m.side && it.y in 0 until m.side })
