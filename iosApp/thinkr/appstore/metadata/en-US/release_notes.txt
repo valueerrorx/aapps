@@ -1,1 +1,1 @@
-First version for iPhone and iPad.
+Three new games: Pendulum, Ferry and Mosaic. Also new: three difficulty settings (Relaxed, Normal, Challenging) for all games and a short guide you can open any time from the pause menu.

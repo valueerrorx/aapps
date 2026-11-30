@@ -1,1 +1,1 @@
-Erste Version für iPhone und iPad.
+Drei neue Spiele: Pendel, Fähre und Mosaik. Neu sind außerdem drei Schwierigkeiten (Entspannt, Normal, Fordernd) für alle Spiele und eine kurze Anleitung, die du jederzeit in der Pause öffnen kannst.
