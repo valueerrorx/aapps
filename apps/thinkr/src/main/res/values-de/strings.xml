@@ -2,7 +2,7 @@
 <resources>
     <string name="tagline">Kurze Denkspiele für zwischendurch, je etwa eine Minute. Offline, ohne Werbung, ohne Abo.</string>
     <string name="note_echo">Echo: Gleiche Form wie die vorige Karte? Tippe Ja oder Nein, oder wische nach rechts oder links. Die erste Karte nur merken. Ab Stufe 10 zählt die Karte vor zwei.</string>
-    <string name="note_switches">Weichen: Tippe eine Weiche an, um sie umzulegen. Lenke jede Lichtperle zum Tor mit ihrer Farbe und Form. Runden dauern 90 Sekunden, je besser du lenkst, desto dichter kommen die Perlen. Ab 90 % im Ziel Stufe hinauf, unter 70 % hinunter. Höhere Stufen: mehr Tore.</string>
+    <string name="note_switches" formatted="false">Weichen: Tippe eine Weiche an, um sie umzulegen. Lenke jede Lichtperle zum Tor mit ihrer Farbe und Form. Runden dauern 90 Sekunden, je besser du lenkst, desto dichter kommen die Perlen. Ab 90 % im Ziel Stufe hinauf, unter 70 % hinunter. Höhere Stufen: mehr Tore.</string>
     <string name="note_stars">Sternbild: Sterne leuchten kurz auf. Tippe an, wo sie waren. Zwei Fehltipps beenden den Durchgang. Perfekt: ein Stern mehr. Ein Fehler: gleich viele. Zwei: einer weniger.</string>
     <string name="note_ink">Tinte: Passt die Bedeutung des linken Worts zur Schriftfarbe des rechten? Rechts zählt nur die Farbe. Bei starker Farbsehschwäche eingeschränkt spielbar, der Farbenblind-Modus nutzt vier rot-grün-sichere Farben.</string>
     <string name="note_swarm">Schwarm: Wische dorthin, wohin der mittlere Komet mit Ring zeigt. Die anderen ignorieren. Ab Stufe 10: Ist er hohl, wische in Flugrichtung des Schwarms.</string>

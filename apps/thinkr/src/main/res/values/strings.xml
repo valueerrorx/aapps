@@ -3,7 +3,7 @@
     <string name="app_name" translatable="false">thinkr</string>
     <string name="tagline">Short brain games for a quick break, about a minute each. Offline, no ads, no subscription.</string>
     <string name="note_echo">Echo: same shape as the card before? Tap Yes or No, or swipe right or left. Just remember the first card. From level 10, compare with two cards back.</string>
-    <string name="note_switches">Switches: tap a junction to flip it. Guide each light to the gate with its colour and shape. Rounds last 90 seconds, the better you route, the closer the lights come. 90% on target: level up, below 70%: down. Higher levels add gates.</string>
+    <string name="note_switches" formatted="false">Switches: tap a junction to flip it. Guide each light to the gate with its colour and shape. Rounds last 90 seconds, the better you route, the closer the lights come. 90% on target: level up, below 70%: down. Higher levels add gates.</string>
     <string name="note_stars">Constellation: stars light up briefly. Tap where they were. Two wrong taps end the pass. Perfect: one star more. One mistake: same count. Two: one star less.</string>
     <string name="note_ink">Ink: does the meaning of the left word match the ink colour of the right word? Only the colour on the right counts. Limited with strong colour blindness, colour-blind mode uses four red-green-safe colours.</string>
     <string name="note_swarm">Swarm: swipe the way the ringed middle comet points. Ignore the others. From level 10: if it is hollow, swipe the way the swarm flies.</string>
