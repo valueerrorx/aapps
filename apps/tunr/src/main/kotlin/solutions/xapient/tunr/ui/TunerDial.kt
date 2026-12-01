@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -36,6 +37,8 @@ import solutions.xapient.tunr.domain.Notes
 import solutions.xapient.tunr.domain.TunerMotion.Companion.INNER_RATIO
 import solutions.xapient.tunr.domain.TunerMotion.Companion.STROBE_INNER
 import solutions.xapient.tunr.domain.TunerMotion.Companion.STROBE_OUTER
+import solutions.xapient.tunr.domain.TunerMotion.Companion.TRAIL_DT
+import solutions.xapient.tunr.domain.TunerMotion.Companion.TRAIL_S
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -106,6 +109,8 @@ fun TunerDial(state: TunerState, notation: Notation, hint: String?, modifier: Mo
                         lineTo(mid.x + (r0 - len) * cos(a).toFloat(), mid.y + (r0 - len) * sin(a).toFloat())
                     }
                 }
+                val trailDrift = rg * 0.8f / TRAIL_S
+                val trailW = r * 0.026f
                 val tickStroke = Stroke(1.4.dp.toPx(), cap = StrokeCap.Round)
                 val gaugeTL = Offset(mid.x - rg, mid.y - rg)
                 val gaugeSize = Size(2 * rg, 2 * rg)
@@ -159,6 +164,22 @@ fun TunerDial(state: TunerState, notation: Notation, hint: String?, modifier: Mo
                         val t = m.shine
                         val e = 1 - (1 - t) * (1 - t)
                         drawCircle(TunrGreen.copy(alpha = 0.55f * (1 - t) * (1 - t)), rg + (r * 1.02f - rg) * e, mid, style = Stroke((3.dp.toPx() * (1 - t)).coerceAtLeast(1f)))
+                    }
+                    // Tonspur: der Punkt zieht eine Spur, die nach unten driftet und verblasst
+                    var prev = Offset.Unspecified
+                    for (i in 0 until m.trailCount) {
+                        val age = m.trailAge(i)
+                        if (age >= TRAIL_S) break
+                        val a = Math.toRadians(angleOf(m.trailCents(i)).toDouble())
+                        val p = Offset(mid.x + rg * cos(a).toFloat(), mid.y + rg * sin(a).toFloat() + trailDrift * age)
+                        // Luecke (Stille) nicht verbinden
+                        val gap = i > 0 && age - m.trailAge(i - 1) > TRAIL_DT * 2.5f
+                        if (prev.isSpecified && !gap) {
+                            val k = 1 - age / TRAIL_S
+                            val alpha = 0.32f * k * k * m.trailPres(i)
+                            if (alpha > 0.004f) drawLine(stateColor(m.trailCents(i)).copy(alpha = alpha), prev, p, trailW * (0.35f + 0.65f * k), StrokeCap.Round)
+                        }
+                        prev = p
                     }
                     // Abweichung als Bogen von 0 bis zum Zeiger, dann der Zeiger
                     if (pres > 0.01f) {

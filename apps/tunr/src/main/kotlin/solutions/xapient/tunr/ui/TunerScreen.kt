@@ -2,6 +2,7 @@ package solutions.xapient.tunr.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -35,6 +38,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -52,6 +56,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import solutions.xapient.aapps.core.ui.Aapps
 import solutions.xapient.aapps.core.ui.AappsIcon
@@ -113,6 +118,16 @@ fun TunerScreen(
         locksHandled = locks
     }
 
+    // Saite 1,5 s durchgehend gestimmt = abgehakt; neu bei Instrument- oder A4-Wechsel
+    val done = remember(settings.instrument, settings.a4) { mutableStateListOf<Int>() }
+    val holding = if (animate && state.coarse.heard && state.coarse.inTune) state.coarse.string else -1
+    LaunchedEffect(holding, done) {
+        if (holding >= 0 && holding !in done) {
+            delay(DONE_MS)
+            done += holding
+        }
+    }
+
     val landscape = LocalWindowInfo.current.containerSize.let { it.width > it.height }
     val hint = when {
         mic != MicUi.ON -> stringResource(R.string.mic_off)
@@ -123,7 +138,7 @@ fun TunerScreen(
     // Platz fuer die Saiten immer reserviert, damit Ring und Zustand beim Moduswechsel nicht springen
     val strings: @Composable () -> Unit = {
         Box(Modifier.height(StringSlot), contentAlignment = Alignment.TopCenter) {
-            if (!settings.instrument.chromatic) StringRow(settings.instrument, settings.notation, state.coarse, state.tone, locked, haptics, onLock, onPlay)
+            if (!settings.instrument.chromatic) StringRow(settings.instrument, settings.notation, state.coarse, state.tone, locked, done, haptics, onLock, onPlay)
         }
     }
     val top: @Composable (Modifier) -> Unit = { m ->
@@ -186,6 +201,9 @@ fun TunerScreen(
 // Leuchten des Referenztons: kritisch gedaempft, klingt in ~3 s aus wie die Saite
 private val ToneDecay = spring<Float>(dampingRatio = 1f, stiffness = 4f, visibilityThreshold = 0.005f)
 
+// so lange muss eine Saite gestimmt bleiben, bis sie abgehakt ist
+private const val DONE_MS = 1500L
+
 // Hoehe der Saitenreihe: Kreis 52 + Abstand 5 + Punkt 5
 private val StringSlot = 62.dp
 
@@ -239,6 +257,7 @@ private fun StringRow(
     coarse: Coarse,
     tone: ToneMark,
     locked: Int,
+    done: List<Int>,
     haptics: Haptics?,
     onLock: (Int) -> Unit,
     onPlay: (Int) -> Unit,
@@ -246,6 +265,7 @@ private fun StringRow(
     val c = Aapps.colors
     val held = stringResource(R.string.string_locked)
     val auto = stringResource(R.string.string_auto)
+    val doneWord = stringResource(R.string.string_done)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(horizontal = 12.dp)) {
         instrument.strings.forEachIndexed { i, midi ->
             val name = Notes.name(midi, notation)
@@ -291,34 +311,54 @@ private fun StringRow(
             )
             val desc = stringResource(R.string.string_desc, i + 1, name.toString())
             val playLabel = stringResource(R.string.play_tone, name.toString())
+            val isDone = i in done
+            // Haken springt beim Abhaken sanft auf
+            val badge by animateFloatAsState(if (isDone) 1f else 0f, Springs.gentle(), label = "stringDone")
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier
-                        .size(52.dp)
-                        .glow(c.accent, 44.dp, maxOf(if (tuned) 0.4f else 0f, 0.45f * glowLevel))
-                        .background(lerp(fill, c.accent, 0.14f * glowLevel), CircleShape)
-                        .border(if (isLocked) 2.dp else 1.dp, edge, CircleShape)
-                        .clickable(interactionSource = null, indication = null, role = Role.Button, onClickLabel = playLabel) {
-                            haptics?.press()
-                            onPlay(i)
-                            onLock(if (isLocked) -1 else i)
+                Box {
+                    Box(
+                        Modifier
+                            .size(52.dp)
+                            .glow(c.accent, 44.dp, maxOf(if (tuned) 0.4f else 0f, 0.45f * glowLevel))
+                            .background(lerp(fill, c.accent, 0.14f * glowLevel), CircleShape)
+                            .border(if (isLocked) 2.dp else 1.dp, edge, CircleShape)
+                            .clickable(interactionSource = null, indication = null, role = Role.Button, onClickLabel = playLabel) {
+                                haptics?.press()
+                                onPlay(i)
+                                onLock(if (isLocked) -1 else i)
+                            }
+                            .semantics {
+                                contentDescription = desc
+                                stateDescription = (if (isLocked) held else auto) + if (isDone) ", $doneWord" else ""
+                            }
+                            .padding(6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            buildAnnotatedString {
+                                append(name.letter)
+                                withStyle(SpanStyle(fontSize = 0.62.em)) { append(name.octave.toString()) }
+                            },
+                            style = Aapps.type.number.copy(color = ink, fontSize = 20.sp, textAlign = TextAlign.Center),
+                            maxLines = 1,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 20.sp, stepSize = 0.5.sp),
+                        )
+                    }
+                    // abgehakt: kleiner gruener Haken rechts oben am Kreis
+                    if (badge > 0.01f) {
+                        Box(
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(4.dp, (-4).dp)
+                                .graphicsLayer { scaleX = badge; scaleY = badge; alpha = badge.coerceIn(0f, 1f) }
+                                .size(18.dp)
+                                .background(TunrGreen, CircleShape)
+                                .border(1.5.dp, Bg, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            AappsIcon(AappsIcons.Check, null, Bg, size = 12.dp)
                         }
-                        .semantics {
-                            contentDescription = desc
-                            stateDescription = if (isLocked) held else auto
-                        }
-                        .padding(6.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    BasicText(
-                        buildAnnotatedString {
-                            append(name.letter)
-                            withStyle(SpanStyle(fontSize = 0.62.em)) { append(name.octave.toString()) }
-                        },
-                        style = Aapps.type.number.copy(color = ink, fontSize = 20.sp, textAlign = TextAlign.Center),
-                        maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 20.sp, stepSize = 0.5.sp),
-                    )
+                    }
                 }
                 // Punkt unter der festgehaltenen Saite
                 Spacer(Modifier.height(5.dp))

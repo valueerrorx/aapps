@@ -18,7 +18,8 @@ class TunerMotionTest {
     @Test fun needleFollowsAndSleeps() {
         val m = TunerMotion()
         m.setTarget(Reading(active = true, heard = true, cents = 0f, target = 69, inTune = true, locks = 0))
-        run(m, 2f)
+        // Ruhe plus TRAIL_S, bis die Spur still steht
+        run(m, 4f)
         assertTrue("0 Cent: Strobe steht, alles ruht", m.isSettled)
         m.setTarget(Reading(active = true, heard = true, cents = 20f, target = 69))
         assertFalse(m.isSettled)
@@ -27,9 +28,28 @@ class TunerMotionTest {
         // klingt verstimmt: Strobe dreht weiter
         assertFalse(m.isSettled)
         m.setTarget(Reading(active = false, heard = true, cents = 20f, target = 69))
-        run(m, 3f)
+        run(m, 4.5f)
         assertTrue(m.isSettled)
         assertEquals(0f, m.presence.value, 0.01f)
+    }
+
+    // Spur: zeichnet nur bei Ton auf, neuester Punkt zuerst, altert weiter
+    @Test fun trailRecordsAndAges() {
+        val m = TunerMotion()
+        run(m, 0.5f)
+        assertEquals(0, m.trailCount)
+        m.setTarget(Reading(active = true, heard = true, cents = 10f, target = 69))
+        run(m, 1f)
+        assertTrue(m.trailCount > 30)
+        assertTrue(m.trailAge(0) < m.trailAge(5))
+        m.setTarget(Reading(active = false, heard = true, cents = 10f, target = 69))
+        run(m, 3f)
+        val n = m.trailCount
+        val age = m.trailAge(0)
+        assertTrue(age > TunerMotion.TRAIL_S)
+        run(m, 0.5f)
+        assertEquals(n, m.trailCount)
+        assertTrue(m.trailAge(0) > age)
     }
 
     // zu hoch dreht im Uhrzeigersinn, zu tief dagegen
