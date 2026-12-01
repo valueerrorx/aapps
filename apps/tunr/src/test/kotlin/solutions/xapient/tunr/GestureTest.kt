@@ -33,6 +33,7 @@ import solutions.xapient.tunr.domain.Frame
 import solutions.xapient.tunr.domain.Instrument
 import solutions.xapient.tunr.domain.Reading
 import solutions.xapient.tunr.domain.Settings
+import solutions.xapient.tunr.domain.TunerMotion
 import solutions.xapient.tunr.ui.InstrumentScreen
 import solutions.xapient.tunr.ui.MicUi
 import solutions.xapient.tunr.ui.TunerScreen
@@ -142,7 +143,8 @@ class GestureTest {
         rule.mainClock.advanceTimeBy(500)
         assertTrue("klingt: Frames ${state.frame} vs $pushed, ${state.coarse}", state.frame > pushed + 10)
         rule.runOnUiThread { repeat(10) { state.push(Frame(0f, -80f)) }; Snapshot.sendApplyNotifications() }
-        rule.mainClock.advanceTimeBy(4_000)
+        // Ausklingen plus Spurdauer
+        rule.mainClock.advanceTimeBy(4_000 + (TunerMotion.TRAIL_S * 1000).toLong())
         val settled = state.frame
         rule.mainClock.advanceTimeBy(2_000)
         assertEquals(settled, state.frame)

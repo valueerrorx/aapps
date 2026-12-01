@@ -96,9 +96,9 @@ class TunerMotion {
         // laengere Bilder (Ruckler, 30 Hz) drehen langsamer statt zu springen
         const val MAX_DT = 1f / 60f
         // Tonspur: Lebensdauer, Abtastung 60 Hz, Puffer reicht fuer TRAIL_S
-        const val TRAIL_S = 1.5f
+        const val TRAIL_S = 4.5f
         const val TRAIL_DT = 1f / 60f
-        const val TRAIL_N = 96
+        const val TRAIL_N = 288
         // nach dem Einschlafen keinen Sprung in der Spur
         const val MAX_TRAIL_DT = 0.1f
 

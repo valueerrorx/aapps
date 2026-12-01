@@ -19,7 +19,7 @@ class TunerMotionTest {
         val m = TunerMotion()
         m.setTarget(Reading(active = true, heard = true, cents = 0f, target = 69, inTune = true, locks = 0))
         // Ruhe plus TRAIL_S, bis die Spur still steht
-        run(m, 4f)
+        run(m, TunerMotion.TRAIL_S + 2.5f)
         assertTrue("0 Cent: Strobe steht, alles ruht", m.isSettled)
         m.setTarget(Reading(active = true, heard = true, cents = 20f, target = 69))
         assertFalse(m.isSettled)
@@ -28,7 +28,10 @@ class TunerMotionTest {
         // klingt verstimmt: Strobe dreht weiter
         assertFalse(m.isSettled)
         m.setTarget(Reading(active = false, heard = true, cents = 20f, target = 69))
-        run(m, 4.5f)
+        // kurz vor Spurende noch wach, danach schlaeft die Schleife
+        run(m, TunerMotion.TRAIL_S)
+        assertFalse(m.isSettled)
+        run(m, 3f)
         assertTrue(m.isSettled)
         assertEquals(0f, m.presence.value, 0.01f)
     }
@@ -43,7 +46,7 @@ class TunerMotionTest {
         assertTrue(m.trailCount > 30)
         assertTrue(m.trailAge(0) < m.trailAge(5))
         m.setTarget(Reading(active = false, heard = true, cents = 10f, target = 69))
-        run(m, 3f)
+        run(m, TunerMotion.TRAIL_S + 1.5f)
         val n = m.trailCount
         val age = m.trailAge(0)
         assertTrue(age > TunerMotion.TRAIL_S)
