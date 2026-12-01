@@ -43,6 +43,7 @@ import solutions.xapient.tunr.domain.TunerMotion.Companion.INNER_RATIO
 import solutions.xapient.tunr.domain.TunerMotion.Companion.STROBE_INNER
 import solutions.xapient.tunr.domain.TunerMotion.Companion.STROBE_OUTER
 import solutions.xapient.tunr.domain.TunerMotion.Companion.TRAIL_DT
+import solutions.xapient.tunr.domain.TunerMotion.Companion.TRAIL_DRIFT_S
 import solutions.xapient.tunr.domain.TunerMotion.Companion.TRAIL_S
 import kotlin.math.PI
 import kotlin.math.abs
@@ -175,7 +176,7 @@ fun TunerDial(state: TunerState, notation: Notation, hint: String?, modifier: Mo
                     }
                     // Tonspur: der Punkt zieht eine Spur, die nach unten driftet und verblasst
                     // driftet bis knapp ueber den unteren Bildrand
-                    val trailDrift = (below.floatValue - trailEnd - mid.y).coerceAtLeast(rg) / TRAIL_S
+                    val trailDrift = (below.floatValue - trailEnd - mid.y).coerceAtLeast(rg) / TRAIL_DRIFT_S
                     var prev = Offset.Unspecified
                     for (i in 0 until m.trailCount) {
                         val age = m.trailAge(i)
