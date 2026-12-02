@@ -235,6 +235,33 @@ class PitchTrackerTest {
         assertFalse(t.reading.inTune)
     }
 
+    // Ausklingen: Feinstimmen folgt weiter, leise Fremdwerte (Brumm, Oberton) uebernehmen nicht, Anzeige blendet aus
+    @Test fun fadingTailIgnoresForeignPitch() {
+        val t = PitchTracker(instrument = Instrument.GUITAR)
+        repeat(6) { t.push(Frame(hz(45, -8f), -20f)) }
+        for (db in 20..48) t.push(Frame(hz(45, -6f), -db.toFloat()))
+        assertTrue(t.reading.active)
+        val cents = t.reading.cents
+        assertEquals(-6f, cents, 0.5f)
+        repeat(30) { t.push(Frame(hz(50, 30f), -48f)).let { assertEquals(1, it.string); assertEquals(cents, it.cents, 0.01f) } }
+        assertFalse(t.reading.active)
+        // neuer Anschlag liegt ueber dem Ausklang: wird wie gewohnt schnell erkannt
+        var n = 0
+        while (!t.reading.active || t.reading.string != 2) { t.push(Frame(hz(50, 10f), -24f)); n++ }
+        assertTrue(n <= PitchTracker.CONFIRM)
+        assertEquals(10f, t.reading.cents, 0.01f)
+    }
+
+    // Saitenwechsel waehrend die alte Saite noch klingt: lauter Anschlag nach CONFIRM uebernommen
+    @Test fun loudPluckDuringFadeSwitchesString() {
+        val t = PitchTracker(instrument = Instrument.GUITAR)
+        repeat(6) { t.push(Frame(hz(45), -20f)) }
+        for (db in 21..35) t.push(Frame(hz(45), -db.toFloat()))
+        var n = 0
+        while (t.reading.string != 2) { t.push(Frame(hz(50, -5f), -22f)); n++ }
+        assertEquals(PitchTracker.CONFIRM, n)
+    }
+
     // Referenzton: Anzeige aus, eigener Ton zaehlt nicht, danach laeuft die Erkennung von selbst weiter
     @Test fun referenceToneHushesDetection() {
         val t = PitchTracker(instrument = Instrument.GUITAR)

@@ -46,6 +46,8 @@ class PitchTracker(a4: Int = Notes.A4_DEFAULT, instrument: Instrument = Instrume
     private var locks = 0
     // Referenzton klingt: so viele Analysen noch ignorieren
     private var hushed = 0
+    // juengster Spitzenpegel, faellt langsam ab
+    private var peak = Float.NEGATIVE_INFINITY
 
     var reading = Reading()
         private set
@@ -80,17 +82,13 @@ class PitchTracker(a4: Int = Notes.A4_DEFAULT, instrument: Instrument = Instrume
             return reading
         }
         gate = if (gate) f.rmsDb >= CLOSE_DB else f.rmsDb >= OPEN_DB
-        if (!gate || f.hz <= 0f) {
-            pending = Float.NaN
-            if (++quiet >= QUIET_FRAMES && active) {
-                active = false
-                tracking = false
-                inTune = false
-            }
-            return publish()
-        }
-        quiet = 0
+        peak = maxOf(f.rmsDb, peak - RELEASE_DB)
+        if (!gate || f.hz <= 0f) return idle()
         val c = Notes.centsFromA4(f.hz, a4.toFloat())
+        // neuer Ton nur nahe am Spitzenpegel: beim Ausklingen uebernehmen Brumm/Oberton nicht, die Anzeige blendet aus
+        val faded = f.rmsDb < peak - FADE_DB
+        if (faded && (!tracking || (abs(c - smooth) > JUMP && f.clarity >= CLEAR))) return idle()
+        quiet = 0
         when {
             // erster Wert nach Stille zaehlt erst mit einem passenden zweiten (Anschlag, Stoergeraeusch)
             !tracking -> if (!pending.isNaN() && abs(c - pending) <= JUMP) {
@@ -133,6 +131,17 @@ class PitchTracker(a4: Int = Notes.A4_DEFAULT, instrument: Instrument = Instrume
         return publish()
     }
 
+    // kein verwertbarer Ton: nach QUIET_FRAMES aus, letzte Note bleibt
+    private fun idle(): Reading {
+        pending = Float.NaN
+        if (++quiet >= QUIET_FRAMES && active) {
+            active = false
+            tracking = false
+            inTune = false
+        }
+        return publish()
+    }
+
     // Mikrofon aus: kein Ton mehr, letzte Note bleibt fuer die gedimmte Anzeige
     fun stop() {
         active = false
@@ -143,6 +152,7 @@ class PitchTracker(a4: Int = Notes.A4_DEFAULT, instrument: Instrument = Instrume
         pending = Float.NaN
         pendingN = 0
         hushed = 0
+        peak = Float.NEGATIVE_INFINITY
         publish()
     }
 
@@ -231,6 +241,9 @@ class PitchTracker(a4: Int = Notes.A4_DEFAULT, instrument: Instrument = Instrume
         const val SPREAD = 30f
         // Mindest-Klarheit fuer Sprung und Glaettung; Saite liegt meist ueber 0,95
         const val CLEAR = 0.9f
+        // Spitzenpegel faellt 6 dB/s; neuer Ton braucht hoechstens FADE_DB darunter (Anschlag liegt darueber)
+        const val RELEASE_DB = 0.15f
+        const val FADE_DB = 12f
         const val IN_TUNE = 5f
         const val OUT_OF_TUNE = 7f
         const val NOTE_HOLD = 55f
