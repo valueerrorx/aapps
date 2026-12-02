@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import solutions.xapient.aapps.core.ui.SharedPrefsKeyValues
 import solutions.xapient.tunr.audio.AudioRecordMic
 import solutions.xapient.tunr.audio.AudioTrackTone
+import solutions.xapient.tunr.audio.FrameLog
 import solutions.xapient.tunr.audio.TonePlayer
 import solutions.xapient.tunr.audio.Mic
 import solutions.xapient.tunr.domain.MicAccess
@@ -86,7 +87,7 @@ fun TunrApp(toneFactory: () -> TonePlayer = ::AudioTrackTone, micFactory: (Conte
     LaunchedEffect(Unit) {
         if (!prefs.askedMic && access == MicAccess.ASK) request(byTap = false)
     }
-    TunrContent(prefs, mic, tone, access, BuildConfig.VERSION_NAME, onMicAction = { request(byTap = true) })
+    TunrContent(prefs, mic, tone, access, BuildConfig.VERSION_NAME, onMicAction = { request(byTap = true) }, trace = FrameLog::write)
 }
 
 private fun openAppInfo(context: Context) {

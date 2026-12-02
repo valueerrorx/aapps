@@ -117,7 +117,7 @@ class IosMic : Mic {
                 win.push(pcm)
                 val db = win.levelDb(det.window)
                 val p = if (db >= LEVEL_FLOOR) det.detect(win.data) else null
-                val f = Frame(p?.hz ?: 0f, db, dead = win.zeroRun >= deadAfter)
+                val f = Frame(p?.hz ?: 0f, db, dead = win.zeroRun >= deadAfter, clarity = p?.clarity ?: 0f)
                 dispatch_async(dispatch_get_main_queue()) { if (session === run) sink(f) }
             }
         }

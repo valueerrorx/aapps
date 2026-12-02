@@ -4,8 +4,8 @@ import kotlin.math.ceil
 import kotlin.math.log10
 import kotlin.math.sqrt
 
-// Grundfrequenz; die YIN-Schwelle ist schon das Klarheits-Tor
-data class Pitch(val hz: Float)
+// Grundfrequenz; clarity = 1 - YIN-Talsohle (1 = streng periodisch, unter der Schwelle nie erkannt)
+data class Pitch(val hz: Float, val clarity: Float = 1f)
 
 // YIN mit Differenzfunktion ueber FFT; nicht threadsicher, ein Objekt je Audio-Thread
 class PitchDetector(
@@ -40,7 +40,7 @@ class PitchDetector(
         tau = octaveCheck(tau)
         val est = tau + parabola(tau)
         if (est <= 0.0) return null
-        return Pitch((sampleRate / est).toFloat())
+        return Pitch((sampleRate / est).toFloat(), (1 - floor(tau)).toFloat().coerceIn(0f, 1f))
     }
 
     // d(tau) = E(0..W) + E(tau..tau+W) - 2 * Kreuzkorrelation(tau); rueckwaerts gelesen: Bezug = juengste W Samples

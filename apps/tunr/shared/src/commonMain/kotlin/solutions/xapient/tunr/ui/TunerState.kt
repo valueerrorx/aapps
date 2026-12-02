@@ -70,9 +70,14 @@ class TunerState(a4: Int = Notes.A4_DEFAULT, instrument: Instrument = Instrument
         tone = ToneMark(string, tone.id + 1, level)
     }
 
+    // Diagnose: jede Analyse mit Ergebnis (Logcat), in Tests austauschbar
+    var trace: ((Frame, Reading) -> Unit)? = null
+
     fun push(f: Frame) {
         if (f.dead != micSilent) micSilent = f.dead
-        update(tracker.push(f))
+        val r = tracker.push(f)
+        trace?.invoke(f, r)
+        update(r)
     }
 
     fun stop() {

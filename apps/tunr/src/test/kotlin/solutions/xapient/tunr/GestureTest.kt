@@ -33,6 +33,7 @@ import solutions.xapient.tunr.domain.Frame
 import solutions.xapient.tunr.domain.Instrument
 import solutions.xapient.tunr.domain.Reading
 import solutions.xapient.tunr.domain.Settings
+import solutions.xapient.tunr.domain.TunerMotion
 import solutions.xapient.tunr.ui.InstrumentScreen
 import solutions.xapient.tunr.ui.MicUi
 import solutions.xapient.tunr.ui.TunerScreen
@@ -93,6 +94,25 @@ class GestureTest {
         assertEquals(-1, locked)
     }
 
+    // 1,5 s gestimmt = Haken; Antippen nimmt ihn weg, weiter gestimmt kommt er wieder
+    @Test fun tapStringResetsDone() {
+        val state = TunerState(instrument = Instrument.GUITAR)
+        tuner(state, Settings(instrument = Instrument.GUITAR))
+        rule.mainClock.autoAdvance = false
+        fun hold(ms: Long) = repeat((ms / 50).toInt()) {
+            rule.runOnUiThread { state.push(Frame(hz(45, 1f), -30f)); Snapshot.sendApplyNotifications() }
+            rule.mainClock.advanceTimeBy(50)
+        }
+        val a2 = rule.onNodeWithContentDescription("String 2, A2")
+        hold(2_000)
+        a2.assertExistsWithState("automatic, tuned")
+        a2.performClick()
+        rule.mainClock.advanceTimeBy(100)
+        a2.assertExistsWithState("held")
+        hold(2_000)
+        a2.assertExistsWithState("held, tuned")
+    }
+
     // Tippen spielt den Ton der Saite (Kammerton beachtet), Mikrofon zaehlt waehrenddessen nicht
     @Test fun tapStringPlaysReference() {
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Manifest.permission.RECORD_AUDIO)
@@ -142,7 +162,8 @@ class GestureTest {
         rule.mainClock.advanceTimeBy(500)
         assertTrue("klingt: Frames ${state.frame} vs $pushed, ${state.coarse}", state.frame > pushed + 10)
         rule.runOnUiThread { repeat(10) { state.push(Frame(0f, -80f)) }; Snapshot.sendApplyNotifications() }
-        rule.mainClock.advanceTimeBy(4_000)
+        // Ausklingen plus Spurdauer
+        rule.mainClock.advanceTimeBy(4_000 + (TunerMotion.TRAIL_S * 1000).toLong())
         val settled = state.frame
         rule.mainClock.advanceTimeBy(2_000)
         assertEquals(settled, state.frame)

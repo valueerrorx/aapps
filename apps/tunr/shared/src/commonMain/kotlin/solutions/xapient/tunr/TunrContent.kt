@@ -15,7 +15,9 @@ import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.aapps.core.ui.rememberHaptics
 import solutions.xapient.tunr.audio.Mic
 import solutions.xapient.tunr.audio.TonePlayer
+import solutions.xapient.tunr.domain.Frame
 import solutions.xapient.tunr.domain.MicAccess
+import solutions.xapient.tunr.domain.Reading
 import solutions.xapient.tunr.domain.Notes
 import solutions.xapient.tunr.domain.Settings
 import solutions.xapient.tunr.ui.InstrumentScreen
@@ -30,12 +32,15 @@ private enum class Screen { TUNER, INSTRUMENT, SETTINGS, ABOUT }
 
 // Oberflaeche fuer Android und iOS; Mikrofon-Recht fragt die Plattform (onMicAction bei ASK/BLOCKED)
 @Composable
-fun TunrContent(prefs: Prefs, mic: Mic, tone: TonePlayer, access: MicAccess, versionName: String, onMicAction: () -> Unit) {
+fun TunrContent(
+    prefs: Prefs, mic: Mic, tone: TonePlayer, access: MicAccess, versionName: String, onMicAction: () -> Unit,
+    trace: ((Frame, Reading) -> Unit)? = null,
+) {
     var settings by remember { mutableStateOf(prefs.settings) }
     var screen by rememberSaveable { mutableStateOf(Screen.TUNER) }
     // festgehaltene Saite uebersteht Drehung und Prozess-Tod
     var locked by rememberSaveable { mutableIntStateOf(-1) }
-    val state = remember { TunerState(settings.a4, settings.instrument) }
+    val state = remember { TunerState(settings.a4, settings.instrument).also { it.trace = trace } }
 
     fun change(s: Settings) {
         val next = s.sane()
