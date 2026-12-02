@@ -33,14 +33,61 @@ class PitchTrackerTest {
         assertEquals(45, back.target)
     }
 
-    // neuer Ton: nach zwei Werten sofort eingerastet, ohne Nachziehen
+    // neuer Ton: nach CONFIRM Werten sofort eingerastet, ohne Nachziehen
     @Test fun newNoteLocksFast() {
         val t = PitchTracker()
         repeat(6) { t.push(tone(45)) }
-        t.push(tone(50, 20f))
+        repeat(PitchTracker.CONFIRM - 1) { assertEquals(45, t.push(tone(50, 20f)).target) }
         val r = t.push(tone(50, 20f))
         assertEquals(50, r.target)
         assertEquals(20f, r.cents, 0.01f)
+    }
+
+    // Stoerung 2-3 Analysen (Silbe, Klirren): Anzeige bleibt, auch wenn die Stoerwerte untereinander passen
+    @Test fun shortForeignBurstIgnored() {
+        val t = PitchTracker(instrument = Instrument.GUITAR)
+        repeat(10) { t.push(tone(45, -8f)) }
+        for (n in 2..3) {
+            repeat(n) { assertEquals(-8f, t.push(tone(52, 30f)).cents, 0.01f) }
+            repeat(n) { assertEquals(-8f, t.push(Frame(hz(33), -30f)).cents, 0.01f) }
+            t.push(tone(45, -8f))
+            assertEquals(1, t.reading.string)
+            assertEquals(-8f, t.reading.cents, 0.01f)
+        }
+        // gleitende Stimme: Werte liegen nie lange genug beisammen
+        repeat(12) { i -> t.push(tone(55, i * 15f)) }
+        assertEquals(1, t.reading.string)
+        assertEquals(-8f, t.reading.cents, 0.01f)
+    }
+
+    // unklare Werte zaehlen weder als Sprung noch in der Glaettung
+    @Test fun unclearFramesIgnored() {
+        val t = PitchTracker()
+        repeat(10) { t.push(tone(57, 5f)) }
+        repeat(10) { t.push(Frame(hz(62), -30f, clarity = 0.6f)) }
+        assertEquals(57, t.reading.target)
+        repeat(4) { t.push(Frame(hz(57, 45f), -30f, clarity = 0.6f)) }
+        assertEquals(5f, t.reading.cents, 0.01f)
+        assertTrue(t.reading.active)
+        // unklarer Wert mitten im Sprung bricht die Bestaetigung nicht ab
+        repeat(2) { t.push(tone(62)) }
+        t.push(Frame(hz(40), -30f, clarity = 0.5f))
+        repeat(PitchTracker.CONFIRM - 2) { t.push(tone(62)) }
+        assertEquals(62, t.reading.target)
+    }
+
+    // echter Saitenwechsel A -> D wird nach CONFIRM Analysen uebernommen, Feinstimmen bleibt direkt
+    @Test fun stringChangeAccepted() {
+        val t = PitchTracker(instrument = Instrument.GUITAR)
+        repeat(10) { t.push(tone(45, 3f)) }
+        var n = 0
+        while (t.reading.string != 2) { t.push(tone(50, -14f)); n++ }
+        assertEquals(PitchTracker.CONFIRM, n)
+        assertEquals(-14f, t.reading.cents, 0.01f)
+        // Feinbewegung innerhalb JUMP folgt wie bisher pro Analyse
+        val before = t.reading.cents
+        t.push(tone(50, -4f))
+        assertEquals(before + PitchTracker.ALPHA * 5f, t.reading.cents, 0.01f)
     }
 
     // Median: kurzer Ausreisser innerhalb des Halbtons bewegt die Anzeige kaum

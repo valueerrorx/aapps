@@ -4,8 +4,8 @@ import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-// Ein Analyse-Ergebnis vom Audio-Thread; hz <= 0 = kein Ton erkannt, dead = seit Sekunden nur Nullen
-data class Frame(val hz: Float, val rmsDb: Float, val dead: Boolean = false)
+// Ein Analyse-Ergebnis vom Audio-Thread; hz <= 0 = kein Ton erkannt, clarity wie Pitch, dead = seit Sekunden nur Nullen
+data class Frame(val hz: Float, val rmsDb: Float, val dead: Boolean = false, val clarity: Float = 1f)
 
 // Was die Anzeige braucht; cents relativ zur Zielnote (Saite oder naechster Halbton)
 data class Reading(
@@ -35,6 +35,7 @@ class PitchTracker(a4: Int = Notes.A4_DEFAULT, instrument: Instrument = Instrume
     private var smooth = 0f
     private var tracking = false
     private var pending = Float.NaN
+    private var pendingN = 0
     private var gate = false
     private var quiet = 0
     private var target = -1
@@ -99,18 +100,24 @@ class PitchTracker(a4: Int = Notes.A4_DEFAULT, instrument: Instrument = Instrume
                 return publish()
             }
             abs(c - smooth) > JUMP -> {
-                // Sprung zaehlt erst, wenn der naechste Wert ihn bestaetigt
-                if (!pending.isNaN() && abs(c - pending) <= JUMP) {
+                // laufender Ton: Sprung nur mit CONFIRM klaren, gleichen Werten in Folge (Stimme, Klirren, Schublade)
+                if (f.clarity < CLEAR) return publish()
+                if (!pending.isNaN() && abs(c - pending) <= SPREAD) {
+                    if (++pendingN < CONFIRM) return publish()
                     begin(c)
                 } else {
                     pending = c
+                    pendingN = 1
                     return publish()
                 }
             }
             else -> {
                 pending = Float.NaN
-                add(c)
-                smooth += ALPHA * (median() - smooth)
+                // unklare Werte ziehen die Anzeige nicht
+                if (f.clarity >= CLEAR) {
+                    add(c)
+                    smooth += ALPHA * (median() - smooth)
+                }
             }
         }
         active = true
@@ -134,6 +141,7 @@ class PitchTracker(a4: Int = Notes.A4_DEFAULT, instrument: Instrument = Instrume
         gate = false
         quiet = 0
         pending = Float.NaN
+        pendingN = 0
         hushed = 0
         publish()
     }
@@ -150,6 +158,7 @@ class PitchTracker(a4: Int = Notes.A4_DEFAULT, instrument: Instrument = Instrume
         histPos = 1
         smooth = c
         pending = Float.NaN
+        pendingN = 0
         tracking = true
         inTune = false
         if (locked < 0) string = -1
@@ -216,6 +225,12 @@ class PitchTracker(a4: Int = Notes.A4_DEFAULT, instrument: Instrument = Instrume
         const val MEDIAN = 5
         const val ALPHA = 0.4f
         const val JUMP = 60f
+        // Sprung im laufenden Ton: 5 Analysen = 125 ms; Stoerungen (Klirren, Schublade, Silbe) sind meist kuerzer
+        const val CONFIRM = 5
+        // Sprungwerte muessen so eng beisammen liegen (Anschlag streut wenige Cent, Stimme gleitet)
+        const val SPREAD = 30f
+        // Mindest-Klarheit fuer Sprung und Glaettung; Saite liegt meist ueber 0,95
+        const val CLEAR = 0.9f
         const val IN_TUNE = 5f
         const val OUT_OF_TUNE = 7f
         const val NOTE_HOLD = 55f

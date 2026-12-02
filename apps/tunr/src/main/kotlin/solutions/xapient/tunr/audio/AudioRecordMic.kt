@@ -124,7 +124,7 @@ class AudioRecordMic(context: Context) : Mic {
                 // Pegel ueber dasselbe juengste Fenster, das der Detektor auswertet
                 val db = win.levelDb(det.window) + run.boostDb
                 val p = if (db >= LEVEL_FLOOR) det.detect(win.data) else null
-                val f = Frame(p?.hz ?: 0f, db, dead = win.zeroRun >= deadAfter)
+                val f = Frame(p?.hz ?: 0f, db, dead = win.zeroRun >= deadAfter, clarity = p?.clarity ?: 0f)
                 main.post { if (session === run) sink(f) }
             }
         } catch (_: Exception) {

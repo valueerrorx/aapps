@@ -104,6 +104,18 @@ class PitchDetectorTest {
         assertNull(d48.detect(FloatArray(d48.size)))
     }
 
+    // Klarheit: sauberer Ton nahe 1, Ton im starken Rauschen unter der Tracker-Schwelle (oder gar nicht erkannt)
+    @Test fun clarityTracksNoise() {
+        assertTrue(d48.detect(Signals.sine(110.0, 48_000, d48.size))!!.clarity > 0.99f)
+        assertTrue(d48.detect(Signals.harmonics(110.0, 48_000, d48.size, listOf(1.0, 0.7, 0.5, 0.3)))!!.clarity > 0.95f)
+        val n = 24_000
+        val mix = Signals.add(Signals.sine(110.0, 48_000, n, 0.4), Signals.noise(n, 0.2))
+        for (end in listOf(d48.size, n / 2, n)) {
+            val p = d48.detect(mix.copyOfRange(end - d48.size, end))
+            assertTrue("Ende $end: ${p?.clarity}", p == null || p.clarity < PitchTracker.CLEAR)
+        }
+    }
+
     @Test fun sineInNoise() {
         // Signal-Rausch-Abstand ~ 15 dB
         val x = Signals.add(Signals.sine(110.0, 48_000, d48.size, 0.4), Signals.noise(d48.size, 0.1))
