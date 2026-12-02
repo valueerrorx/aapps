@@ -121,8 +121,10 @@ fun TunerScreen(
     // Saite 1,5 s durchgehend gestimmt = abgehakt; neu bei Instrument- oder A4-Wechsel
     val done = remember(settings.instrument, settings.a4) { mutableStateListOf<Int>() }
     val holding = if (animate && state.coarse.heard && state.coarse.inTune) state.coarse.string else -1
-    LaunchedEffect(holding, done) {
-        if (holding >= 0 && holding !in done) {
+    // Key auf "abgehakt", damit Zuruecksetzen per Antippen den Timer neu startet
+    val holdingDone = holding in done
+    LaunchedEffect(holding, done, holdingDone) {
+        if (holding >= 0 && !holdingDone) {
             delay(DONE_MS)
             done += holding
         }
@@ -138,7 +140,11 @@ fun TunerScreen(
     // Platz fuer die Saiten immer reserviert, damit Ring und Zustand beim Moduswechsel nicht springen
     val strings: @Composable () -> Unit = {
         Box(Modifier.height(StringSlot), contentAlignment = Alignment.TopCenter) {
-            if (!settings.instrument.chromatic) StringRow(settings.instrument, settings.notation, state.coarse, state.tone, locked, done, haptics, onLock, onPlay)
+            if (!settings.instrument.chromatic) StringRow(settings.instrument, settings.notation, state.coarse, state.tone, locked, done, haptics, onLock) { i ->
+                // Antippen = neu stimmen: Haken der Saite weg
+                done.remove(i)
+                onPlay(i)
+            }
         }
     }
     val top: @Composable (Modifier) -> Unit = { m ->
