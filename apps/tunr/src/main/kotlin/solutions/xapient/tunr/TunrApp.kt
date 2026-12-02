@@ -29,6 +29,7 @@ import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.aapps.core.ui.rememberHaptics
 import solutions.xapient.tunr.audio.AudioRecordMic
 import solutions.xapient.tunr.audio.AudioTrackTone
+import solutions.xapient.tunr.audio.FrameLog
 import solutions.xapient.tunr.audio.TonePlayer
 import solutions.xapient.tunr.audio.Mic
 import solutions.xapient.tunr.domain.MicAccess
@@ -74,7 +75,7 @@ fun TunrApp(toneFactory: () -> TonePlayer = ::AudioTrackTone, micFactory: (Conte
     var screen by rememberSaveable { mutableStateOf(Screen.TUNER) }
     // festgehaltene Saite uebersteht Drehung und Prozess-Tod
     var locked by rememberSaveable { mutableIntStateOf(-1) }
-    val state = remember { TunerState(settings.a4, settings.instrument) }
+    val state = remember { TunerState(settings.a4, settings.instrument).also { it.trace = FrameLog::write } }
     val mic = remember { micFactory(context) }
     val tone = remember { toneFactory() }
 
