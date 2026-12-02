@@ -1,0 +1,1 @@
+Ruhigere Anzeige, Störgeräusche wie Stimmen oder Klirren werden herausgefiltert, eine Tonspur zeigt den Verlauf und gestimmte Saiten werden abgehakt.

@@ -1,0 +1,1 @@
+Calmer display, background noise like voices or rattles is filtered out, a pitch trail shows the course and tuned strings get a check mark.
