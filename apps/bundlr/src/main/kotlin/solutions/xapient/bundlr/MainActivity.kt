@@ -1,4 +1,4 @@
-package solutions.xapient.bundle
+package solutions.xapient.bundlr
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

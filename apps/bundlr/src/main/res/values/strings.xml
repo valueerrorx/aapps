@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">xapient bundle</string>
+    <string name="app_name" translatable="false">bundlr</string>
     <string name="tagline">One key for all xapient apps, including future ones. As long as this app is installed from Google Play, every xapient app on this device is unlocked.</string>
     <string name="note_check">The apps look for the bundle offline when they start. Nothing is sent anywhere and no account is needed.</string>
     <string name="note_device">New phone? Install xapient bundle again from Google Play with the same Google account, no second purchase needed.</string>

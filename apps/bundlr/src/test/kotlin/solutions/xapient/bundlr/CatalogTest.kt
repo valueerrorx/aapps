@@ -1,4 +1,4 @@
-package solutions.xapient.bundle
+package solutions.xapient.bundlr
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -11,10 +11,10 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 @RunWith(RobolectricTestRunner::class)
 class CatalogTest {
-    // Arbeitsverzeichnis der Tests = apps/bundle
+    // Arbeitsverzeichnis der Tests = apps/bundlr
     private val settingsApps = File("../../settings.gradle.kts").readLines()
         .mapNotNull { Regex("""^include\(":apps:([a-z0-9]+)"\)$""").find(it.trim())?.groupValues?.get(1) }
-        .filter { it != "bundle" }
+        .filter { it != "bundlr" }
         .toSet()
 
     @Test fun catalogMatchesAllAppsInRepo() {

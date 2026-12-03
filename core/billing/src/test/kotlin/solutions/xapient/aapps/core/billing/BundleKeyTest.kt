@@ -44,6 +44,6 @@ class BundleKeyTest {
     @Test fun placeholderNeverUnlocks() {
         // solange der Hash fehlt, darf nichts frei werden
         if (BundleKey.BUNDLE_CERT_SHA256.isEmpty()) assertFalse(BundleKey.installed(RuntimeEnvironment.getApplication()))
-        assertEquals("solutions.xapient.bundle", BundleKey.PACKAGE)
+        assertEquals("solutions.xapient.bundlr", BundleKey.PACKAGE)
     }
 }
