@@ -1,0 +1,1 @@
+Unterstützt jetzt das xapient bundle: eine Schlüssel-App schaltet alle xapient-Apps frei.
