@@ -12,8 +12,8 @@ object BundleKey {
     const val PACKAGE = "solutions.xapient.bundlr"
     private const val PLAY = "com.android.vending"
 
-    // TODO: SHA-256 des App-Signaturschluessels eintragen (Play Console > App integrity > App signing key, nach erstem Upload); leer = Bundle zaehlt nie
-    const val BUNDLE_CERT_SHA256 = ""
+    // SHA-256 des Play-App-Signaturschluessels von bundlr (Google-generiert, per API generatedapks)
+    const val BUNDLE_CERT_SHA256 = "59:7F:06:39:9A:7F:3A:CB:0E:86:E5:62:BD:DD:C5:53:A4:81:30:37:84:8F:14:E6:E6:80:2B:1B:8A:31:38:4D"
 
     /** Bei jedem Start live pruefen: Paket da, aus Play installiert, mit dem Play-Schluessel signiert */
     fun installed(context: Context): Boolean {
