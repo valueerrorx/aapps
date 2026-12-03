@@ -1,4 +1,4 @@
-package solutions.xapient.bundle
+package solutions.xapient.bundlr
 
 import android.content.ActivityNotFoundException
 import android.content.Context

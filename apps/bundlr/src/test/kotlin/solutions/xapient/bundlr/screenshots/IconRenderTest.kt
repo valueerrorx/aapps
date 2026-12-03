@@ -1,4 +1,4 @@
-package solutions.xapient.bundle.screenshots
+package solutions.xapient.bundlr.screenshots
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -8,7 +8,7 @@ import android.graphics.Path
 import android.graphics.Shader
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
-import solutions.xapient.bundle.R
+import solutions.xapient.bundlr.R
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner

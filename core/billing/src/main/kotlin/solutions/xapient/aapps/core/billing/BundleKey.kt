@@ -9,7 +9,7 @@ import android.os.Build
 
 /** Schluessel-App "xapient bundle": installiert aus Google Play = alle Apps frei, ohne Cache */
 object BundleKey {
-    const val PACKAGE = "solutions.xapient.bundle"
+    const val PACKAGE = "solutions.xapient.bundlr"
     private const val PLAY = "com.android.vending"
 
     // TODO: SHA-256 des App-Signaturschluessels eintragen (Play Console > App integrity > App signing key, nach erstem Upload); leer = Bundle zaehlt nie

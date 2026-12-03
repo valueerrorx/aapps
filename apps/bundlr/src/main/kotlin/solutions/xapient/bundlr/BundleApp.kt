@@ -1,4 +1,4 @@
-package solutions.xapient.bundle
+package solutions.xapient.bundlr
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image

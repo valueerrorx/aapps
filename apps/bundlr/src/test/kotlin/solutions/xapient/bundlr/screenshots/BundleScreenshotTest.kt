@@ -1,4 +1,4 @@
-package solutions.xapient.bundle.screenshots
+package solutions.xapient.bundlr.screenshots
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
@@ -12,9 +12,9 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import solutions.xapient.aapps.core.ui.AappsTheme
-import solutions.xapient.bundle.BundleAbout
-import solutions.xapient.bundle.BundleAccent
-import solutions.xapient.bundle.HomeScreen
+import solutions.xapient.bundlr.BundleAbout
+import solutions.xapient.bundlr.BundleAccent
+import solutions.xapient.bundlr.HomeScreen
 
 // record: ./gradlew :apps:bundle:recordRoborazziDebug
 @RunWith(RobolectricTestRunner::class)

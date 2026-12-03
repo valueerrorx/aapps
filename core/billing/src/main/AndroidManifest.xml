@@ -9,6 +9,6 @@
 
     <!-- Schluessel-App sichtbar machen (Paket-Sichtbarkeit ab Android 11), siehe BundleKey -->
     <queries>
-        <package android:name="solutions.xapient.bundle" />
+        <package android:name="solutions.xapient.bundlr" />
     </queries>
 </manifest>

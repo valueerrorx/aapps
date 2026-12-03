@@ -15,8 +15,8 @@ const DEFAULT_LANG = 'en-US';
 const PRODUCT_ID = 'full_unlock';
 const PURCHASE_OPTION_ID = 'buy';
 const PRICE_EUR = 1.49;
-// ohne In-App-Kauf: Gratis-Spiele und die Bezahl-App bundle (Preis in der Console)
-const NO_IAP = new Set(['moovr', 'glidr', 'bundle']);
+// ohne In-App-Kauf: Gratis-Spiele und die Bezahl-App bundlr (Preis in der Console)
+const NO_IAP = new Set(['moovr', 'glidr', 'bundlr']);
 
 // Kurz-Locales auf Play-Codes abbilden
 const LOCALE_MAP = { de: 'de-DE', en: 'en-US', fr: 'fr-FR', es: 'es-ES', it: 'it-IT', nl: 'nl-NL', pt: 'pt-PT', sl: 'sl' };
