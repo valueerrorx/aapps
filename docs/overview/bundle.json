@@ -9,9 +9,9 @@
     "Einmaliger Kauf, kein Abo, keine Werbung. Nur für Android."
   ],
   "icon": "img/bundle-icon.png",
-  "play": "",
+  "play": "solutions.xapient.bundlr",
   "source": {
-    "ref": "feat/bundle",
-    "icon": "apps/bundle/screenshots/icon_store_512.png"
+    "ref": "main",
+    "icon": "apps/bundlr/screenshots/icon_store_512.png"
   }
 }

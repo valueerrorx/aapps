@@ -336,7 +336,7 @@
     "icon": "img/moovr-icon.png",
     "shot": "img/moovr-shot.webp",
     "card": "cards/14-moovr.png",
-    "play": "",
+    "play": "solutions.xapient.moovr",
     "appstore": "6839927509",
     "source": {
       "ref": "main",
@@ -360,7 +360,7 @@
     "icon": "img/glidr-icon.png",
     "shot": "img/glidr-shot.webp",
     "card": "cards/15-glidr.png",
-    "play": "",
+    "play": "solutions.xapient.glidr",
     "appstore": "6839927725",
     "source": {
       "ref": "main",
@@ -384,10 +384,10 @@
     "icon": "img/thinkr-icon.png",
     "shot": "img/thinkr-shot.webp",
     "card": "cards/16-thinkr.png",
-    "play": "",
+    "play": "solutions.xapient.thinkr",
     "appstore": "6839927299",
     "source": {
-      "ref": "feat/overview-update",
+      "ref": "main",
       "icon": "apps/thinkr/screenshots/icon_store_512.png",
       "shot": "apps/thinkr/screenshots/home_top_de.png"
     }
@@ -408,7 +408,7 @@
     "shot": "img/dividr-shot.webp",
     "card": "cards/17-dividr.png",
     "play": "solutions.xapient.dividr",
-    "appstore": "6839927295",
+    "appstore": "",
     "source": {
       "ref": "main",
       "icon": "apps/dividr/screenshots/icon_store_512.png",
