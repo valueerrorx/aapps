@@ -1,0 +1,17 @@
+{
+  "id": "xapient bundle",
+  "cat": "Alle Android-Apps in einem Kauf",
+  "accent": "#F3C98B",
+  "price": "9,99 €",
+  "text": [
+    "Ein Kauf schaltet alle xapient-Apps für Android frei, auch alle künftigen.",
+    "Einmal kaufen und installiert lassen, jede xapient-App auf dem Gerät öffnet sich voll freigeschaltet.",
+    "Einmaliger Kauf, kein Abo, keine Werbung. Nur für Android."
+  ],
+  "icon": "img/bundle-icon.png",
+  "play": "",
+  "source": {
+    "ref": "feat/bundle",
+    "icon": "apps/bundle/screenshots/icon_store_512.png"
+  }
+}
