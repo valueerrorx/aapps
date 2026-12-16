@@ -80,7 +80,16 @@ fun DetectorScreen(
     onIntro: () -> Unit,
     hintPhase: Float = -1f,
 ) {
-    if (live) Busy()
+    // Busy nur bei Ausschlag (Suche laeuft), ruhig im Leerlauf; 1x pro Sekunde geprueft
+    var field by remember { mutableStateOf(false) }
+    LaunchedEffect(live, state) {
+        field = false
+        while (live) {
+            field = state.shown.level != Level.QUIET
+            delay(1_000)
+        }
+    }
+    if (live && field) Busy()
     if (live && keepOn) KeepScreenOn()
     val landscape = LocalWindowInfo.current.containerSize.let { it.width > it.height }
 
