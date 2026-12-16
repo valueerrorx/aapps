@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleStartEffect
 import solutions.xapient.aapps.core.billing.Access
 import solutions.xapient.aapps.core.billing.TrialGate
+import solutions.xapient.aapps.core.review.Review
 
 /** Testphase vor der App: 24 h frei, danach Dankes-Bildschirm bis zum Kauf */
 @Composable
@@ -35,6 +36,11 @@ fun TrialGated(accent: Color, content: @Composable () -> Unit) {
             ThanksScreen(name, state, onBuy = { activity?.let(gate::buy) }, onRestore = gate::restore)
         }
     } else {
+        // Bewertung nur im freigeschalteten Zustand einplanen
+        DisposableEffect(activity) {
+            val stop = activity?.let { Review.schedule(it) } ?: {}
+            onDispose { stop() }
+        }
         content()
     }
 }
