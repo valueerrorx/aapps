@@ -1,1 +1,1 @@
-Spürt Eisen, Stahl und Magnete über den Magnetfeldsensor auf, Anzeige in µT.
+Metall in der Wand finden: Eisen, Stahl, Schrauben, Magnete. Messung in µT.

@@ -24,6 +24,7 @@ const refs = [...html.matchAll(/(?:src|href)="([^"#]+)"/g)].map(m => m[1]);
 const css = fs.readFileSync(path.join(OV, 'style.css'), 'utf8');
 refs.push(...[...css.matchAll(/url\("([^"]+)"\)/g)].map(m => m[1]));
 for (const r of refs) {
+  if (/^https:\/\/(play\.google\.com|apps\.apple\.com)\//.test(r)) continue; // Store-Links erlaubt
   if (/^[a-z]+:/i.test(r)) fail(`externer Verweis: ${r}`);
   else if (!fs.existsSync(path.join(OV, r))) fail(`fehlt: ${r}`);
 }

@@ -26,6 +26,14 @@ Robolectric läuft mit SDK 34 (`src/test/resources/robolectric.properties`), wei
 - Tests: `TrialGate.factory` durch einen Fake (`PurchaseSource`) ersetzen, siehe `levlr/TrialGatedTest`.
 - Nur Debug-Builds: `adb shell am start -S -n solutions.xapient.<app>/.MainActivity --es aapps_trial expire` (Testphase vorbei) bzw. `reset`. Im Release fehlt der Schalter (`core/billing/src/release`).
 - sleepr (Views): Dankes-Bildschirm als Views in `Pages.thanks`, gleiche Texte aus `core/billing`.
+- Schlüssel-App `apps/bundlr` (Bezahl-App, kein In-App-Kauf): `BundleKey.installed` prüft live Paket, Installer Play und Signatur-SHA-256 (`BUNDLE_CERT_SHA256`, leer = nie frei); FULL ohne Kauf-Cache. Neue App -> `Catalog` + `<queries>` in `apps/bundlr` ergänzen (Test prüft gegen `settings.gradle.kts`).
+
+## Bewertung (`core/review`)
+- Nur der native Dialog (Play In-App Review), keine eigene Karte, kein Knopf, der die API auslöst. Ob er erscheint, drosselt Google.
+- Ab dem 3. Start (einmal pro Prozess gezählt), danach jeden 3. Start, frühestens nach 5 s, nur mit Fensterfokus und `Review.busy == 0`.
+- Laufende Runde/Messung: `Busy()` aus `core/ui` (steckt in `KeepScreenOn()`). Ist `KeepScreenOn` an eine Einstellung gebunden, zusätzlich `Busy()` aufrufen.
+- Compose-Apps über `TrialGated`, sonst `Review.schedule(activity)` in `onCreate`, Abbruch in `onDestroy`. Spiele melden Ruhe per JS (`glidrCalm()`/`moovrCalm()`).
+- Tests: `Review.factory` durch `FakeReviewManager` ersetzen; unter Robolectric fragt `schedule` nie.
 
 ## Bewertung (`core/review`)
 - Nur der native Dialog (Play In-App Review), keine eigene Karte, kein Knopf, der die API auslöst. Ob er erscheint, drosselt Google.

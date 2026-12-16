@@ -1,1 +1,1 @@
-Tone generator from 1 Hz to 22 kHz with sine, square, triangle and sawtooth.
+Tone generator 1 Hz–22 kHz: sine, square, sweep, speaker & subwoofer test.

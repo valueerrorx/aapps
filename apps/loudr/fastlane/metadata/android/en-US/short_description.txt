@@ -1,1 +1,1 @@
-Shows the sound level in dB(A), with everyday comparisons and a history.
+Measure noise in dB(A): live sound level, everyday comparisons and history.
