@@ -27,6 +27,13 @@ Robolectric läuft mit SDK 34 (`src/test/resources/robolectric.properties`), wei
 - Nur Debug-Builds: `adb shell am start -S -n solutions.xapient.<app>/.MainActivity --es aapps_trial expire` (Testphase vorbei) bzw. `reset`. Im Release fehlt der Schalter (`core/billing/src/release`).
 - sleepr (Views): Dankes-Bildschirm als Views in `Pages.thanks`, gleiche Texte aus `core/billing`.
 
+## Bewertung (`core/review`)
+- Nur der native Dialog (Play In-App Review), keine eigene Karte, kein Knopf, der die API auslöst. Ob er erscheint, drosselt Google.
+- Ab dem 3. Start (einmal pro Prozess gezählt), danach jeden 3. Start, frühestens nach 5 s, nur mit Fensterfokus und `Review.busy == 0`.
+- Laufende Runde/Messung: `Busy()` aus `core/ui` (steckt in `KeepScreenOn()`). Ist `KeepScreenOn` an eine Einstellung gebunden, zusätzlich `Busy()` aufrufen.
+- Compose-Apps über `TrialGated`, sonst `Review.schedule(activity)` in `onCreate`, Abbruch in `onDestroy`. Spiele melden Ruhe per JS (`glidrCalm()`/`moovrCalm()`).
+- Tests: `Review.factory` durch `FakeReviewManager` ersetzen; unter Robolectric fragt `schedule` nie.
+
 ## Haptik (`core/ui/Haptics`)
 - `tick()`/`confirm()`: Ereignis (Fund, Einrasten, gestimmt, Ablauf). Läuft über den Vibrator (Usage Alarm), spürbar auch bei ausgeschalteter Touch-Haptik im System, entprellt auf 120 ms.
 - `step()`: Raster beim Ziehen, Wechsel im Segment. `press()`: Tasten. Beide über die View, folgen der System-Touch-Haptik.
@@ -45,7 +52,8 @@ Robolectric läuft mit SDK 34 (`src/test/resources/robolectric.properties`), wei
 - Ausnahme: androidx.webkit nur für die Spiele moovr und glidr (WebViewAssetLoader für die Spiel-Assets).
 - Ausnahme: CameraX (camera-camera2, -lifecycle, -view) und ZXing core nur für dividr (QR erzeugen und lesen), ohne ML Kit/Play Services.
 - Ausnahme: Google Play Billing Library (`com.android.billingclient:billing`) nur in `core/billing`, von Thomas freigegeben. Bringt transitiv Play-Services-Teile und datatransport mit; nichts davon direkt nutzen.
-- Verboten: Hilt, Navigation, Room, Firebase, Play Services (außer transitiv über Billing), INTERNET.
+- Ausnahme: Play In-App Review (`com.google.android.play:review`) nur in `core/review`, von Thomas freigegeben; INTERNET/ACCESS_NETWORK_STATE per `tools:node="remove"`.
+- Verboten: Hilt, Navigation, Room, Firebase, Play Services (außer transitiv über Billing/Review), INTERNET.
 - Code erst beim zweiten Nutzer in `core/` verschieben.
 - Keystore nie ins Repo. Signierung nur über Umgebungsvariablen (`KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD_<APP>`, Alias = App-Name), sonst Debug-Schlüssel. Mit `-Paapps.requireReleaseKey=true` (CI bei Push auf main/Tag) bricht der Build ohne Schlüssel ab.
 - Kommentare einzeilig und kurz, Commits klein, Identität `valueerrorx`.
