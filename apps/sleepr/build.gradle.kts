@@ -20,6 +20,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     // Testphase + Kauf ohne Compose (Dankes-Bildschirm als Views in Pages)
     implementation(project(":core:billing"))
+    implementation(project(":core:review"))
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

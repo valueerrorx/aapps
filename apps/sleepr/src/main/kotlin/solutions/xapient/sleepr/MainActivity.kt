@@ -45,6 +45,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import solutions.xapient.aapps.core.billing.Access
 import solutions.xapient.aapps.core.billing.TrialGate
+import solutions.xapient.aapps.core.review.Review
 import java.util.Locale
 
 class MainActivity : Activity() {
@@ -93,6 +94,7 @@ class MainActivity : Activity() {
     private lateinit var gate: TrialGate
     internal val locked get() = gate.state.access == Access.EXPIRED
     private var shownLocked = false
+    private var stopReview: () -> Unit = {}
 
     enum class Screen { MAIN, SETTINGS, ABOUT }
 
@@ -275,6 +277,8 @@ class MainActivity : Activity() {
         // Neu zeichnen nur bei gesperrt oder Wechsel der Sperre
         gate.onChange = { if (locked || shownLocked) show(screen) }
         show(savedInstanceState?.getString(KEY_SCREEN)?.let { runCatching { Screen.valueOf(it) }.getOrNull() } ?: Screen.MAIN)
+        // Bewertung nur freigeschaltet, ohne laufendes Rauschen und ohne Ziehen am Regler
+        stopReview = Review.schedule(this) { it(!locked && !NoiseService.playing && touching == null) }
     }
 
     // Inhalt in den sicheren Bereich, Hintergrund bleibt vollflächig
@@ -362,7 +366,7 @@ class MainActivity : Activity() {
 
     // Bei jedem Start Kaufstatus abfragen
     override fun onStart() { super.onStart(); gate.refresh() }
-    override fun onDestroy() { gate.close(); super.onDestroy() }
+    override fun onDestroy() { stopReview(); gate.close(); super.onDestroy() }
 
     override fun onResume() { super.onResume(); syncInputs(); syncTimers(); tick.run() }
     override fun onPause() { super.onPause(); ui.removeCallbacks(tick) }
