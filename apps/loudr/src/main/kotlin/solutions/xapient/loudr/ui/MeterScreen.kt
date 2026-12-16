@@ -51,6 +51,7 @@ import solutions.xapient.aapps.core.ui.AappsIcons
 import solutions.xapient.aapps.core.ui.AappsPillButton
 import solutions.xapient.aapps.core.ui.AappsScaffold
 import solutions.xapient.aapps.core.ui.Haptics
+import solutions.xapient.aapps.core.ui.Busy
 import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.loudr.R
 import solutions.xapient.loudr.Settings
@@ -83,6 +84,7 @@ fun MeterScreen(
     LaunchedEffect(live, animate) {
         if (live && animate) while (true) withFrameNanos { frame.longValue = it }
     }
+    if (live) Busy()
     if (live && settings.keepOn) KeepScreenOn()
     val source by rememberUpdatedState(reading)
     val display = remember { MeterDisplay { source() } }

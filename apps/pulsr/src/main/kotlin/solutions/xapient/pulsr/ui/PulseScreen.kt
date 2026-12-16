@@ -76,6 +76,7 @@ import solutions.xapient.aapps.core.ui.AappsIcons
 import solutions.xapient.aapps.core.ui.AappsPillButton
 import solutions.xapient.aapps.core.ui.AappsScaffold
 import solutions.xapient.aapps.core.ui.Haptics
+import solutions.xapient.aapps.core.ui.Busy
 import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.aapps.core.ui.Springs
 import solutions.xapient.aapps.core.ui.glow
@@ -110,6 +111,7 @@ fun PulseScreen(
     LaunchedEffect(playing, animate) {
         if (playing && animate) while (true) withFrameNanos { frame.longValue = it }
     }
+    if (playing) Busy()
     if (playing && settings.keepOn) KeepScreenOn()
     // Bild erscheint etwa ein Frame nach seiner Bildzeit: Puls fuer diesen Moment, einmal je Bild
     val view = LocalView.current

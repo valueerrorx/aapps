@@ -80,6 +80,7 @@ import kotlinx.coroutines.delay
 import solutions.xapient.aapps.core.ui.Aapps
 import solutions.xapient.aapps.core.ui.AappsIcon
 import solutions.xapient.aapps.core.ui.Haptics
+import solutions.xapient.aapps.core.ui.Busy
 import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.aapps.core.ui.Springs
 import solutions.xapient.aapps.core.ui.pressScale
@@ -132,6 +133,7 @@ fun RunScreen(
         DoneScreen(run.workout, onAgain, onClose)
         return
     }
+    if (running) Busy()
     if (keepOn && running) KeepScreenOn()
     val elapsed = { run.session.elapsed(now.longValue) }
     // nur bei Abschnitts- bzw. Sekundenwechsel neu zusammensetzen

@@ -80,6 +80,7 @@ import solutions.xapient.aapps.core.ui.AappsIcons
 import solutions.xapient.aapps.core.ui.AappsPillButton
 import solutions.xapient.aapps.core.ui.AappsScaffold
 import solutions.xapient.aapps.core.ui.Haptics
+import solutions.xapient.aapps.core.ui.Busy
 import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.aapps.core.ui.Springs
 import solutions.xapient.aapps.core.ui.drawGlow
@@ -142,6 +143,7 @@ fun ToneScreen(
             }
         }
     }
+    if (playing) Busy()
     if (playing && settings.keepOn) KeepScreenOn()
     var input by rememberSaveable { mutableStateOf(initialInput) }
     val landscape = LocalWindowInfo.current.containerSize.let { it.width > it.height }

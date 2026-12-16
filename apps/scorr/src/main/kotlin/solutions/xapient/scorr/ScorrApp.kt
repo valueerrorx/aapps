@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import solutions.xapient.aapps.core.ui.AappsTheme
+import solutions.xapient.aapps.core.ui.Busy
 import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.aapps.core.ui.rememberHaptics
 import solutions.xapient.scorr.domain.Game
@@ -63,6 +64,7 @@ fun ScorrApp() {
                 )
             }
         }
+        if (screen == Screen.BOARD) Busy()
         if (keepOn && screen == Screen.BOARD) KeepScreenOn()
         when (screen) {
             Screen.BOARD -> {

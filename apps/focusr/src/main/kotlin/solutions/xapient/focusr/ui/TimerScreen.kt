@@ -73,6 +73,7 @@ import solutions.xapient.aapps.core.ui.AappsIcons
 import solutions.xapient.aapps.core.ui.AappsPillButton
 import solutions.xapient.aapps.core.ui.AappsScaffold
 import solutions.xapient.aapps.core.ui.Haptics
+import solutions.xapient.aapps.core.ui.Busy
 import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.aapps.core.ui.Springs
 import solutions.xapient.focusr.R
@@ -170,6 +171,7 @@ fun TimerScreen(
         if (animate && jump.value != 0f) jump.animateTo(0f, Springs.snappy()) else jump.snapTo(0f)
     }
 
+    if (phase == Phase.RUNNING) Busy()
     if (keepOn && phase == Phase.RUNNING) KeepScreenOn()
 
     val dragging by remember { derivedStateOf { drag.value != null } }

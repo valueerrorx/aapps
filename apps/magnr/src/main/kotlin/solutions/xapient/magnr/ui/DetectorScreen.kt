@@ -52,6 +52,7 @@ import solutions.xapient.aapps.core.ui.AappsIcons
 import solutions.xapient.aapps.core.ui.AappsPillButton
 import solutions.xapient.aapps.core.ui.AappsScaffold
 import solutions.xapient.aapps.core.ui.Haptics
+import solutions.xapient.aapps.core.ui.Busy
 import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.aapps.core.ui.Springs
 import solutions.xapient.magnr.R
@@ -76,6 +77,7 @@ fun DetectorScreen(
     onIntro: () -> Unit,
     hintPhase: Float = -1f,
 ) {
+    if (live) Busy()
     if (live && keepOn) KeepScreenOn()
     val landscape = LocalWindowInfo.current.containerSize.let { it.width > it.height }
 
