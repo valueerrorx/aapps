@@ -9,6 +9,7 @@ dependencies {
     implementation(libs.androidx.webkit)
     // kein Compose-UI; Runtime nur, weil das Convention-Plugin den Compose-Compiler aktiviert
     implementation(libs.compose.runtime)
+    implementation(project(":core:review"))
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
