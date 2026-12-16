@@ -72,6 +72,16 @@
         game.gameResumed({ type: 'resume' });
     };
 
+    // Ruhiger Moment fuer die Bewertung: nur im Hauptmenue, keine Blende, keine Hilfe offen
+    window.moovrCalm = function () {
+        try {
+            return !!(ready() && !inTransition() && game.state.current === 'menu' &&
+                !(window.help && window.help.alpha > 0));
+        } catch (e) {
+            return false;
+        }
+    };
+
     // Falls der AudioContext doch gesperrt startet: beim ersten Tipp freigeben
     document.addEventListener('touchstart', function () {
         var ctx = audioContext();

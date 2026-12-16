@@ -22,6 +22,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
+import solutions.xapient.aapps.core.review.Review
 import solutions.xapient.glidr.domain.BackBridge
 import solutions.xapient.glidr.domain.UrlPolicy
 
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
     internal var pageReady = false
         private set
     private var rendererGone = false
+    private var stopReview: () -> Unit = {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,6 +59,10 @@ class MainActivity : ComponentActivity() {
             override fun handleOnBackPressed() = onBack()
         })
         webView.loadUrl(UrlPolicy.START_URL)
+        stopReview = Review.schedule(this) { ok ->
+            if (!pageReady || rendererGone) ok(false)
+            else webView.evaluateJavascript(BackBridge.CALM_SCRIPT) { ok(it == "true") }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -152,6 +158,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        stopReview()
         (webView.parent as? ViewGroup)?.removeView(webView)
         webView.destroy()
         super.onDestroy()
