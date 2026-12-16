@@ -50,6 +50,7 @@ import solutions.xapient.aapps.core.ui.AappsIcons
 import solutions.xapient.aapps.core.ui.AappsPillButton
 import solutions.xapient.aapps.core.ui.AappsScaffold
 import solutions.xapient.aapps.core.ui.Haptics
+import solutions.xapient.aapps.core.ui.Busy
 import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.hudr.res.*
 import solutions.xapient.aapps.core.ui.Res as CoreRes
@@ -114,6 +115,7 @@ fun SpeedScreen(
 ) {
     val ready = loc == LocState.READY
     val (display, update) = rememberSpeedDisplay(reading, version, settings, animate && ready)
+    if (ready) Busy()
     if (ready && settings.keepOn) KeepScreenOn()
     val landscape = LocalWindowInfo.current.containerSize.let { it.width > it.height }
     val spoken = if (ready) rememberSpoken(reading, version, settings) else ""

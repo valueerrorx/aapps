@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import solutions.xapient.aapps.core.ui.AappsTheme
 import solutions.xapient.aapps.core.ui.BackEffect
+import solutions.xapient.aapps.core.ui.Busy
 import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.aapps.core.ui.rememberHaptics
 import solutions.xapient.scorr.domain.Game
@@ -58,6 +59,7 @@ fun ScorrApp(prefs: Prefs, versionName: String) {
         val haptics = rememberHaptics(hapticsOn)
         // Abweisen nach Spielende; Haptics aus core kennt keinen Reject
         val reject = rememberReject(hapticsOn)
+        if (screen == Screen.BOARD) Busy()
         if (keepOn && screen == Screen.BOARD) KeepScreenOn()
         when (screen) {
             Screen.BOARD -> {
