@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import solutions.xapient.aapps.core.ui.AappsTheme
+import solutions.xapient.aapps.core.ui.Busy
 import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.aapps.core.ui.rememberHaptics
 import solutions.xapient.thinkr.domain.Daily
@@ -150,6 +151,7 @@ fun ThinkrApp(clock: () -> LocalDate = LocalDate::now) {
             Screen.PLAY -> {
                 val s = session ?: return@AappsTheme
                 val def = Games.of(s.id) ?: return@AappsTheme
+                Busy()
                 KeepScreenOn()
                 // neue Runde = neuer Zustand im Host
                 key(s) {

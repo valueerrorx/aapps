@@ -113,7 +113,13 @@ fun SpeedScreen(
 ) {
     val ready = loc == LocState.READY
     val (display, update) = rememberSpeedDisplay(reading, version, settings, animate && ready)
-    if (ready) Busy()
+    // Busy nur in Fahrt, nicht beim Stehen mit offenem Tacho
+    val src by rememberUpdatedState(reading)
+    var moving by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { version.intValue; src().moving }.distinctUntilChanged().collect { moving = it }
+    }
+    if (ready && moving) Busy()
     if (ready && settings.keepOn) KeepScreenOn()
     val landscape = LocalWindowInfo.current.containerSize.let { it.width > it.height }
     val spoken = if (ready) rememberSpoken(reading, version, settings) else ""

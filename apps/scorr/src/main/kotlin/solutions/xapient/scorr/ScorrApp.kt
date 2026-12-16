@@ -64,7 +64,8 @@ fun ScorrApp() {
                 )
             }
         }
-        if (screen == Screen.BOARD) Busy()
+        // Ruhig: noch keine Punkte, Spiel entschieden; Eingabe offen = busy
+        if (screen == Screen.BOARD && (entry >= 0 || game.canUndo && !game.finished)) Busy()
         if (keepOn && screen == Screen.BOARD) KeepScreenOn()
         when (screen) {
             Screen.BOARD -> {

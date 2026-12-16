@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import solutions.xapient.aapps.core.ui.AappsPillButton
 import solutions.xapient.aapps.core.ui.Haptics
+import solutions.xapient.aapps.core.ui.Busy
 import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.hudr.R
 import solutions.xapient.hudr.Settings
@@ -59,6 +60,7 @@ fun HudScreen(
     showExit: Boolean = false,
 ) {
     val (display, update) = rememberSpeedDisplay(reading, version, settings, animate)
+    Busy()
     KeepScreenOn()
     var exit by rememberSaveable { mutableStateOf(showExit) }
     // Knopf blendet nach 3 s wieder aus

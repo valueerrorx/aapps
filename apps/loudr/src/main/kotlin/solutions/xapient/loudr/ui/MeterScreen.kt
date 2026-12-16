@@ -62,6 +62,9 @@ import solutions.xapient.loudr.domain.formatDb
 
 enum class MicState { READY, ASK, BLOCKED, FAILED, SILENCED }
 
+// Darunter gilt der Raum als ruhig: Bewertung darf kommen
+private const val QUIET_DB = 50f
+
 // Messer: Bogen als Hero, darunter Werte und Verlauf, eine Hauptaktion
 @Composable
 fun MeterScreen(
@@ -84,9 +87,17 @@ fun MeterScreen(
     LaunchedEffect(live, animate) {
         if (live && animate) while (true) withFrameNanos { frame.longValue = it }
     }
-    if (live) Busy()
-    if (live && settings.keepOn) KeepScreenOn()
     val source by rememberUpdatedState(reading)
+    // Busy nur bei Pegel ueber Ruhe (ohne Kalibrier-Offset), 1x pro Sekunde geprueft
+    var loud by remember { mutableStateOf(true) }
+    LaunchedEffect(live) {
+        while (live) {
+            loud = !(source().slow < QUIET_DB)
+            delay(1_000)
+        }
+    }
+    if (live && loud) Busy()
+    if (live && settings.keepOn) KeepScreenOn()
     val display = remember { MeterDisplay { source() } }
     val update = { display.at(frame.longValue, version.intValue, settings.weighting, live, animate) }
     val landscape = LocalWindowInfo.current.containerSize.let { it.width > it.height }

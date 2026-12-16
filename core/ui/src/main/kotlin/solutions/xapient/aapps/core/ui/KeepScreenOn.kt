@@ -8,7 +8,6 @@ import solutions.xapient.aapps.core.review.Review
 // Bildschirm bleibt an, solange dieses Composable sichtbar ist
 @Composable
 fun KeepScreenOn() {
-    Busy()
     val view = LocalView.current
     DisposableEffect(view) {
         view.keepScreenOn = true

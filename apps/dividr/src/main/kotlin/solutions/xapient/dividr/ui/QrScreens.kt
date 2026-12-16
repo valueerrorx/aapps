@@ -42,6 +42,7 @@ import solutions.xapient.aapps.core.ui.AappsIconButton
 import solutions.xapient.aapps.core.ui.AappsIcons
 import solutions.xapient.aapps.core.ui.AappsPillButton
 import solutions.xapient.aapps.core.ui.AappsScaffold
+import solutions.xapient.aapps.core.ui.Busy
 import solutions.xapient.aapps.core.ui.KeepScreenOn
 import solutions.xapient.aapps.core.ui.glow
 import solutions.xapient.dividr.R
@@ -65,6 +66,7 @@ fun QrScreen(codes: List<QrMatrix>, hint: String, onBack: () -> Unit, animate: B
     val c = Aapps.colors
     if (animate) {
         FullBrightness()
+        Busy()
         KeepScreenOn()
     }
     var index by remember { mutableIntStateOf(part) }
@@ -144,6 +146,7 @@ fun ScanScreen(
     preview: @Composable () -> Unit,
 ) {
     val c = Aapps.colors
+    if (camera == CameraUi.ON) Busy()
     if (camera == CameraUi.ON) KeepScreenOn()
     AappsScaffold(background = { if (camera == CameraUi.ON) preview() }) {
         Box(Modifier.fillMaxSize()) {
