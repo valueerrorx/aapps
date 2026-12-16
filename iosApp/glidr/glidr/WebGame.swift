@@ -50,6 +50,8 @@ final class WebGameController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     required init?(coder: NSCoder) { nil }
 
+    deinit { reviewTimer?.invalidate() }
+
     override func loadView() {
         let config = WKWebViewConfiguration()
         config.setURLSchemeHandler(BundleAssets(), forURLScheme: BundleAssets.scheme)
