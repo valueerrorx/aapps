@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 import UIKit
 import WebKit
@@ -38,6 +39,7 @@ final class WebGameController: UIViewController, WKNavigationDelegate, WKUIDeleg
     private let scenePrelude: String
     private var webView: WKWebView!
     private var lastCrash: Date?
+    private var reviewTimer: Timer?
 
     init(game: String, sceneScript: String?, scenePrelude: String) {
         self.game = game
@@ -95,7 +97,35 @@ final class WebGameController: UIViewController, WKNavigationDelegate, WKUIDeleg
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(pause), name: UIApplication.willResignActiveNotification, object: nil)
         center.addObserver(self, selector: #selector(resume), name: UIApplication.didBecomeActiveNotification, object: nil)
-        if sceneScript == nil { start() }
+        if sceneScript == nil {
+            start()
+            scheduleReview()
+        }
+    }
+
+    // Native Bewertung wie Android: ab dem 3. Start, danach hoechstens jeden 3. Start, nur im Menue (\(game)Calm)
+    private func scheduleReview() {
+        let d = UserDefaults.standard
+        let starts = d.integer(forKey: "aapps_review_starts") + 1
+        d.set(starts, forKey: "aapps_review_starts")
+        let next = d.object(forKey: "aapps_review_next") == nil ? 3 : d.integer(forKey: "aapps_review_next")
+        guard starts >= next else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+            self?.reviewTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.tryReview() }
+        }
+    }
+
+    private func tryReview() {
+        guard let scene = view.window?.windowScene, scene.activationState == .foregroundActive else { return }
+        webView.evaluateJavaScript("window.\(game)Calm ? \(game)Calm() : false") { [weak self] result, _ in
+            guard let self, result as? Bool == true, self.reviewTimer != nil else { return }
+            self.reviewTimer?.invalidate()
+            self.reviewTimer = nil
+            let d = UserDefaults.standard
+            d.set(d.integer(forKey: "aapps_review_starts") + 3, forKey: "aapps_review_next")
+            // Apple entscheidet selbst, ob der Dialog erscheint
+            AppStore.requestReview(in: scene)
+        }
     }
 
     // Screenshots: App bleibt hochkant (AppDelegate), das Spiel wird quer hineingedreht und fuellt den ganzen Bildschirm.
