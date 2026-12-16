@@ -13,7 +13,7 @@ import platform.StoreKit.SKStoreReviewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationState
-import platform.UIKit.UISceneActivationState
+import platform.UIKit.UISceneActivationStateForegroundActive
 import platform.UIKit.UIWindowScene
 
 // Native Bewertung wie auf Android: ab dem 3. Start, danach hoechstens jeden 3. Start, nur in Ruhe
@@ -95,7 +95,7 @@ object Review {
 
     private fun activeScene(): UIWindowScene? = UIApplication.sharedApplication.connectedScenes
         .filterIsInstance<UIWindowScene>()
-        .firstOrNull { it.activationState == UISceneActivationState.UISceneActivationStateForegroundActive }
+        .firstOrNull { it.activationState == UISceneActivationStateForegroundActive }
 }
 
 @Composable
