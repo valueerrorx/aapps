@@ -41,7 +41,11 @@ fun StoreGated(accent: Color, appName: String, bridge: StoreBridge, debug: Strin
         gate.refresh()
     }
     when (state.access) {
-        StoreAccess.FULL, StoreAccess.TRIAL -> content()
+        StoreAccess.FULL, StoreAccess.TRIAL -> {
+            // Native Bewertung, wartet auf einen ruhigen Moment (Busy)
+            LaunchedEffect(Unit) { Review.run() }
+            content()
+        }
         StoreAccess.OFFER, StoreAccess.EXPIRED -> AappsTheme(accent) { StoreScreen(appName, state, gate::startTrial, gate::buy, gate::restore) }
     }
 }

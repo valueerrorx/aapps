@@ -26,6 +26,8 @@ object Review {
 
     // laeuft, solange die App freigeschaltet sichtbar ist; Abbruch beendet das Warten
     suspend fun run(calm: () -> Boolean = { true }) {
+        // Screenshot-Tests (-aappsScene) bleiben ohne Dialog
+        if (d.objectForKey("aappsScene") != null) return
         if (!counted) {
             counted = true
             d.setInteger(d.integerForKey(STARTS) + 1, STARTS)

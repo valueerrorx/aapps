@@ -47,6 +47,7 @@ import org.jetbrains.compose.resources.vectorResource
 import solutions.xapient.aapps.core.ui.Aapps
 import solutions.xapient.aapps.core.ui.AappsIconButton
 import solutions.xapient.aapps.core.ui.AappsIcons
+import solutions.xapient.aapps.core.ui.Busy
 import solutions.xapient.aapps.core.ui.AappsPillButton
 import solutions.xapient.aapps.core.ui.AappsScaffold
 import solutions.xapient.aapps.core.ui.aapps_settings
@@ -141,6 +142,8 @@ fun MixerScreen(
             delay(100)
         }
     }
+    // Waehrend das Rauschen laeuft, kein Bewertungsdialog
+    if (playing) Busy()
     var touching by remember { mutableStateOf(-1) }
 
     fun changed() {
