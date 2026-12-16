@@ -1,1 +1,1 @@
-loudr – Sound Level Meter
+loudr – Decibel & Sound Meter

@@ -1,1 +1,1 @@
-Zeigt den Schallpegel in dB(A), mit Alltagsvergleich und Verlauf.
+Lautstärke messen in dB(A): Lärmpegel live, mit Alltagsvergleich & Verlauf.

@@ -1,1 +1,1 @@
-Detects iron, steel and magnets with the magnetic sensor, readings in µT.
+Metal detector & magnetometer: find iron, steel, screws and magnets (µT).

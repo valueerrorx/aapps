@@ -1,1 +1,1 @@
-Ruhiger Kompass mit Genauigkeitsanzeige, der auf Wunsch einen Kurs hält.
+Ruhiger Kompass mit Peilung & wahrem Norden. Ohne Werbung, komplett offline.
