@@ -181,6 +181,8 @@ fun DividrApp(store: DividrStore, versionName: String) {
             cameraError = false
             camera.refresh()
             screen = Screen.SCAN
+            // kein Vor-Dialog: Systemanfrage sofort (App Store 5.1.1)
+            if (camera.state == CameraUi.ASK) camera.allow()
         }
 
         when (screen) {
