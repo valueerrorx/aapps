@@ -201,7 +201,7 @@ fun ScanScreen(
                         if (camera != CameraUi.ERROR) {
                             Spacer(Modifier.height(16.dp))
                             AappsPillButton(
-                                stringResource(if (camera == CameraUi.BLOCKED) R.string.open_settings else R.string.allow_camera),
+                                stringResource(if (camera == CameraUi.BLOCKED) R.string.open_settings else R.string.camera_continue),
                                 onAllow, active = true,
                             )
                         }

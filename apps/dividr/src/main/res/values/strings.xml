@@ -69,7 +69,7 @@
     <string name="camera_why">To read the code from the other phone, dividr needs the camera. Nothing is stored or sent.</string>
     <string name="camera_blocked">Camera access is off. Allow it in the app settings to scan.</string>
     <string name="camera_error">The camera can\'t be opened right now.</string>
-    <string name="allow_camera">Allow camera</string>
+    <string name="camera_continue">Continue</string>
     <string name="open_settings">Open settings</string>
 
     <string name="import_title">Import</string>

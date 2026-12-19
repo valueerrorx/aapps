@@ -68,7 +68,7 @@
     <string name="camera_why">Zum Lesen des Codes vom anderen Handy braucht dividr die Kamera. Es wird nichts gespeichert oder gesendet.</string>
     <string name="camera_blocked">Kamera-Zugriff ist aus. Erlaube ihn in den App-Einstellungen, um zu scannen.</string>
     <string name="camera_error">Die Kamera lässt sich gerade nicht öffnen.</string>
-    <string name="allow_camera">Kamera erlauben</string>
+    <string name="camera_continue">Weiter</string>
     <string name="open_settings">Einstellungen öffnen</string>
 
     <string name="import_title">Übernehmen</string>
